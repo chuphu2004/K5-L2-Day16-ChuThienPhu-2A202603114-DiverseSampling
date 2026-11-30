@@ -1,12 +1,14 @@
 # Day 16 · Đề C — Chọn mẫu đa dạng trong ngân sách gán nhãn
 
+**Phạm vi:** Báo cáo ghi lại thí nghiệm v1 (1.993 ảnh). Bài nộp hiện tại dùng kho v2 (1.783 ảnh), xem [kết quả v2](../README.md). Các lệnh ở mục 6 áp dụng cho phiên bản mã nguồn tại [commit v1](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/tree/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd).
+
 Với ngân sách 20 ảnh, liệu chọn một ảnh từ mỗi cụm cảnh có giúp nhóm quan sát được nhiều cảnh hơn mà vẫn giữ được các ca khó gán nhãn?
 
 Trên kho 1.993 ảnh, phương pháp đề xuất đạt trung bình **16,4 nhóm cảnh** theo siêu dữ liệu, so với **14,6 nhóm** khi chọn ngẫu nhiên. Cả hai người rà đều thấy phương pháp đề xuất phủ nhiều cảnh hơn ở lần chọn đem nộp. Riêng số ca khó có thứ tự đảo ngược giữa hai người, nên nhóm chưa thể kết luận cách nào giữ ca khó tốt hơn.
 
 ## 1. Kho ảnh và cách xác định nhóm cảnh
 
-Nhóm thu thập ảnh gốc từ các bài lab Day1–Day12, loại mặt nạ phân đoạn, hình minh họa báo cáo và các bản sao trong `work/`, `runs/`, `delivery/`. Sau khi gộp 386 bản trùng theo SHA-256 và loại hai ảnh hỏng của Day9 (`img_0010`, `img_0136`), còn 1.993 ảnh thuộc 58 nhóm cảnh. Trong đó, 18,2% ảnh mang cờ khó trong siêu dữ liệu (`hard_meta=1`). [Danh mục ảnh](pool.csv) · [Mã gom dữ liệu](build_pool.py)
+Nhóm thu thập ảnh gốc từ các bài lab Day1–Day12, loại mặt nạ phân đoạn, hình minh họa báo cáo và các bản sao trong `work/`, `runs/`, `delivery/`. Sau khi gộp 386 bản trùng theo SHA-256 và loại hai ảnh hỏng của Day9 (`img_0010`, `img_0136`), còn 1.993 ảnh thuộc 58 nhóm cảnh. Trong đó, 18,2% ảnh mang cờ khó trong siêu dữ liệu (`hard_meta=1`). [Danh mục ảnh](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/pool.csv) · [Mã gom dữ liệu](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/build_pool.py)
 
 | Nguồn | Số ảnh | Căn cứ gom nhóm cảnh | Điều kiện được gắn cờ khó tại nguồn |
 |---|---:|---|---|
@@ -26,7 +28,7 @@ Hai ảnh khác nhau về byte vẫn có thể giống nhau về hình ảnh. V�
 
 ## 2. Thiết kế thí nghiệm
 
-Năm phương pháp chọn từ cùng kho, mỗi lần lấy **K = 20** ảnh. Nhóm cũng thử K = 15 và K = 25. YOLO26n-seg chạy trên CPU để trích vectơ đặc trưng và độ tin cậy cao nhất của mỗi ảnh. Điểm bất định bằng 1 trừ đi độ tin cậy cao nhất. Ảnh không có phát hiện nhận điểm bất định bằng 1. [Mã trích đặc trưng](features.py) · [Mã chọn mẫu](select_samples.py)
+Năm phương pháp chọn từ cùng kho, mỗi lần lấy **K = 20** ảnh. Nhóm cũng thử K = 15 và K = 25. YOLO26n-seg chạy trên CPU để trích vectơ đặc trưng và độ tin cậy cao nhất của mỗi ảnh. Điểm bất định bằng 1 trừ đi độ tin cậy cao nhất. Ảnh không có phát hiện nhận điểm bất định bằng 1. [Mã trích đặc trưng](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/features.py) · [Mã chọn mẫu](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/select_samples.py)
 
 | Phương pháp | Cách chọn | Số lần chạy với các hạt giống ngẫu nhiên (seed) |
 |---|---|---:|
@@ -36,13 +38,13 @@ Năm phương pháp chọn từ cùng kho, mỗi lần lấy **K = 20** ảnh. N
 | Chọn điểm xa nhất (`kcenter`) | Mỗi bước thêm ảnh nằm xa tập ảnh đã chọn nhất trong không gian đặc trưng | 10 |
 | Phương pháp đề xuất (`combo`) | Gom ảnh gần trùng bằng dHash, chia các ảnh đại diện thành K cụm, lấy ảnh có độ tin cậy thấp nhất mỗi cụm | 10 |
 
-Nhóm đo độ đa dạng bằng số nhóm cảnh khác nhau, đo độ lặp bằng số cặp gần trùng, và đo độ khó theo cả cờ tại nguồn lẫn nhận xét bằng mắt. Khi so sánh nhiều seed, phép đếm cặp gần trùng còn tính các ảnh cùng gốc ở `t03`. Riêng bảng minh chứng của lần nộp dùng dHash cho toàn bộ 190 cặp của mỗi phương pháp. Phú xem lại 5 cặp gần nhất mỗi bên. [Danh sách ảnh đã chọn](../evidence/selected.csv) · [Bảng kiểm cặp](../evidence/pairs.csv)
+Nhóm đo độ đa dạng bằng số nhóm cảnh khác nhau, đo độ lặp bằng số cặp gần trùng, và đo độ khó theo cả cờ tại nguồn lẫn nhận xét bằng mắt. Khi so sánh nhiều seed, phép đếm cặp gần trùng còn tính các ảnh cùng gốc ở `t03`. Riêng bảng minh chứng của lần nộp dùng dHash cho toàn bộ 190 cặp của mỗi phương pháp. Phú xem lại 5 cặp gần nhất mỗi bên. [Danh sách ảnh đã chọn](v1/selected.csv) · [Bảng kiểm cặp](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/evidence/pairs.csv)
 
 ## 3. Kết quả của năm phương pháp
 
 ### Độ ổn định qua nhiều lần chọn
 
-Các số dưới đây là trung bình qua các seed ở mục 2. Cột số nhóm cảnh ghi thêm độ lệch chuẩn. Cột cuối cho biết tỷ lệ ảnh mà YOLO có độ tin cậy cao nhất ≤ 0,25. [Số liệu đầy đủ](results.json)
+Các số dưới đây là trung bình qua các seed ở mục 2. Cột số nhóm cảnh ghi thêm độ lệch chuẩn. Cột cuối cho biết tỷ lệ ảnh mà YOLO có độ tin cậy cao nhất ≤ 0,25. [Số liệu đầy đủ](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/results.json)
 
 | Phương pháp | Nhóm cảnh theo siêu dữ liệu | Số nguồn dữ liệu | Cặp gần trùng mỗi lần chọn | Ảnh có cờ khó | Ảnh YOLO có độ tin cậy thấp |
 |---|---:|---:|---:|---:|---:|
@@ -56,7 +58,7 @@ Các số dưới đây là trung bình qua các seed ở mục 2. Cột số nh
 
 ### Lượt rà thứ nhất của Chu Thiện Phú
 
-Ở seed 0, năm phương pháp tạo ra 100 lượt chọn, gồm 96 ảnh khác nhau. Phú rà mỗi ảnh một lần, ghi nhãn cảnh, độ khó và tình trạng nhiễu thuần. Các cột `scene_id` và `verified` trong minh chứng nộp bài lấy từ lượt rà này. [Phiếu của Phú](review.csv)
+Ở seed 0, năm phương pháp tạo ra 100 lượt chọn, gồm 96 ảnh khác nhau. Phú rà mỗi ảnh một lần, ghi nhãn cảnh, độ khó và tình trạng nhiễu thuần. Các cột `scene_id` và `verified` trong minh chứng nộp bài lấy từ lượt rà này. [Phiếu của Phú](v1/review.csv)
 
 | Phương pháp | Số cảnh nhận ra bằng mắt | Số ảnh khó trên 20 | Số ảnh nhiễu thuần |
 |---|---:|---:|---:|
@@ -66,13 +68,13 @@ Các số dưới đây là trung bình qua các seed ở mục 2. Cột số nh
 | `kcenter` | 12 | 9 | 0 |
 | `combo` | 14 | 8 | 0 |
 
-Trong cả 10 lần chạy, `lowconf` chỉ chọn ảnh mô phỏng Day6. Ở seed 0, hai ảnh nhiễu thuần chiếm hai vị trí trong ngân sách gán nhãn. Cùng seed đó, `random` và `combo` lần lượt phủ 15 và 18 nhóm theo siêu dữ liệu. Cả hai đều có 0/190 cặp gần trùng theo dHash. Các bảng ảnh công khai ghi ID, nhóm cảnh, độ tin cậy và dấu hiệu khó của từng ảnh được phép hiển thị. [Ảnh đối chứng](../evidence/sheet_baseline.jpg) · [Ảnh phương pháp đề xuất](../evidence/sheet_proposed.jpg)
+Trong cả 10 lần chạy, `lowconf` chỉ chọn ảnh mô phỏng Day6. Ở seed 0, hai ảnh nhiễu thuần chiếm hai vị trí trong ngân sách gán nhãn. Cùng seed đó, `random` và `combo` lần lượt phủ 15 và 18 nhóm theo siêu dữ liệu. Cả hai đều có 0/190 cặp gần trùng theo dHash. Các bảng ảnh công khai ghi ID, nhóm cảnh, độ tin cậy và dấu hiệu khó của từng ảnh được phép hiển thị. [Ảnh đối chứng](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/evidence/sheet_baseline.jpg) · [Ảnh phương pháp đề xuất](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/evidence/sheet_proposed.jpg)
 
 ## 4. Phần thực hiện của Nguyễn Việt Anh (2A202603095)
 
 ### Rà lần hai và đo mức đồng thuận
 
-Việt Anh rà 40 ảnh thuộc hai phương pháp nộp bài ở seed 0. Giao diện hiển thị ảnh gốc theo ID và lưu nhãn cảnh (`scene_visual`), độ khó (`hard_visual`), nhiễu thuần (`junk`) cùng ghi chú. Hai phiếu được ghép theo ID để so sánh đúng từng ảnh. [Giao diện rà](review.html) · [Phiếu của Việt Anh](review2.csv) · [Mã tính đồng thuận](agreement.py)
+Việt Anh rà 40 ảnh thuộc hai phương pháp nộp bài ở seed 0. Giao diện hiển thị ảnh gốc theo ID và lưu nhãn cảnh (`scene_visual`), độ khó (`hard_visual`), nhiễu thuần (`junk`) cùng ghi chú. Hai phiếu được ghép theo ID để so sánh đúng từng ảnh. [Giao diện rà](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/review.html) · [Phiếu của Việt Anh](v1/review2.csv) · [Mã tính đồng thuận](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/agreement.py)
 
 | Người rà | Số cảnh · ngẫu nhiên | Số cảnh · đề xuất | Ảnh khó · ngẫu nhiên | Ảnh khó · đề xuất |
 |---|---:|---:|---:|---:|
@@ -85,7 +87,7 @@ Cả hai lượt đều ghi nhận nhiều cảnh hơn ở nhóm đề xuất. S
 
 ### Thử dành 5/20 vị trí cho ảnh có cờ khó
 
-Việt Anh thử phương pháp `quota` trên cùng 10 seed từ 0 đến 9 cho cả ba cách. Sau bước khử gần trùng, `quota` chọn 15 ảnh theo `combo`. Với 5 vị trí còn lại, thuật toán lọc các ảnh có `hard_meta=1`, loại ứng viên gần trùng với 15 ảnh đầu, rồi chia thành 5 cụm và lấy ảnh có độ tin cậy thấp nhất mỗi cụm. [Kết quả và ID ảnh theo từng seed](results_quota.json)
+Việt Anh thử phương pháp `quota` trên cùng 10 seed từ 0 đến 9 cho cả ba cách. Sau bước khử gần trùng, `quota` chọn 15 ảnh theo `combo`. Với 5 vị trí còn lại, thuật toán lọc các ảnh có `hard_meta=1`, loại ứng viên gần trùng với 15 ảnh đầu, rồi chia thành 5 cụm và lấy ảnh có độ tin cậy thấp nhất mỗi cụm. [Kết quả và ID ảnh theo từng seed](v1/results_quota.json)
 
 | Phương pháp | Số nhóm cảnh trung bình ± độ lệch chuẩn | Cặp gần trùng trung bình trên 190 cặp | Tỷ lệ ảnh có cờ khó |
 |---|---:|---:|---:|
@@ -97,9 +99,9 @@ So với `combo`, hạn ngạch giúp phủ thêm trung bình 1,4 nhóm cảnh v
 
 ### Kiểm nguồn ảnh, quyền chia sẻ và định dạng nộp
 
-Việt Anh đối chiếu 5 ảnh Day9 đã đổi tên với ảnh COCO val2017 bằng SHA-256 và kiểm lại 2 ảnh có điều khoản NoDerivs. Trong 7 ảnh được kiểm, 2 ảnh (`i1612`, `i1429`) được hiển thị theo CC BY-SA 2.0. Ba ảnh chờ xác minh thêm thông tin ghi công hoặc giấy phép trên Flickr. Hai ảnh NoDerivs được nhóm giữ ẩn trong bảng ảnh có chú thích. Như vậy, bảng công khai hiển thị **35/40 ảnh**. Cả 40 ảnh gốc đều có mặt trong lượt rà. [Nhật ký kiểm quyền](rights_review.csv) · [Danh mục nguồn và giấy phép](../data_manifest.csv)
+Việt Anh đối chiếu 5 ảnh Day9 đã đổi tên với ảnh COCO val2017 bằng SHA-256 và kiểm lại 2 ảnh có điều khoản NoDerivs. Trong 7 ảnh được kiểm, 2 ảnh (`i1612`, `i1429`) được hiển thị theo CC BY-SA 2.0. Ba ảnh chờ xác minh thêm thông tin ghi công hoặc giấy phép trên Flickr. Hai ảnh NoDerivs được nhóm giữ ẩn trong bảng ảnh có chú thích. Như vậy, bảng công khai hiển thị **35/40 ảnh**. Cả 40 ảnh gốc đều có mặt trong lượt rà. [Nhật ký kiểm quyền](v1/rights_review.csv) · [Danh mục nguồn và giấy phép](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/data_manifest.csv)
 
-Việt Anh cũng chạy lại phần trình diễn và kiểm tra định dạng bài nộp. Hai phương pháp có đúng 20 ảnh mỗi bên, đủ 190 cặp mỗi phương pháp (380 cặp tất cả), và mọi ID trong bảng cặp đều thuộc đúng phương pháp. [Mã kiểm tra bài nộp](validate_submission.py)
+Việt Anh cũng chạy lại phần trình diễn và kiểm tra định dạng bài nộp. Hai phương pháp có đúng 20 ảnh mỗi bên, đủ 190 cặp mỗi phương pháp (380 cặp tất cả), và mọi ID trong bảng cặp đều thuộc đúng phương pháp. [Mã kiểm tra bài nộp](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/lab/validate_submission.py)
 
 ## 5. Kết luận và giới hạn
 
@@ -125,4 +127,4 @@ python agreement.py                  # Tính mức đồng thuận trên 40 ản
 python validate_submission.py        # Kiểm định dạng và liên kết giữa các bảng
 ```
 
-Để dựng lại kho và trích lại đặc trưng, đặt `LAB_REPOS` trỏ tới các thư mục ảnh gốc Day1–Day12, cài Ultralytics và PyTorch, rồi chạy `python build_pool.py` và `python features.py yolo26n-seg.pt` trong `C/lab`. Hướng dẫn tạo lại bảng ảnh công khai và mở giao diện rà trên máy nằm trong [README của bài nộp](../README.md).
+Để dựng lại kho và trích lại đặc trưng, đặt `LAB_REPOS` trỏ tới các thư mục ảnh gốc Day1–Day12, cài Ultralytics và PyTorch, rồi chạy `python build_pool.py` và `python features.py yolo26n-seg.pt` trong `C/lab`. Hướng dẫn tạo lại bảng ảnh công khai và mở giao diện rà trên máy nằm trong [README của bài nộp](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/README.md).

@@ -105,21 +105,18 @@ Trong các dòng minh họa, cặp đối chứng gần trùng còn cặp đề 
 
 ### Dữ liệu và quyền sử dụng
 
-- **Kho ứng viên (`role=pool`).** Gồm ảnh dữ liệu gốc của Day2, Day3, Day4, Day6, Day9, Day10, Day11 và Day12. Bỏ mask, ảnh minh họa, ảnh báo cáo và bản sao trong `work/`, `runs/`, `delivery/`. Kho có **1.993 ảnh duy nhất theo sha256**: đã gộp 386 bản trùng byte và bỏ 2 ảnh hỏng của Day9. Theo metadata của repo có **58 nhóm cảnh**, và **366 cặp gần trùng** theo dHash (lệch ≤ 10/64 bit). Danh sách đầy đủ ở [`lab/pool.csv`](lab/pool.csv).
+- **Kho ứng viên (`role=pool`).** Gồm ảnh dữ liệu gốc của Day2, Day3, Day4, Day6, Day9, Day10, Day11 và Day12. Bỏ mask, ảnh minh họa, ảnh báo cáo và bản sao trong `work/`, `runs/`, `delivery/`. Sau khi gộp 386 bản trùng byte và bỏ 2 ảnh hỏng của Day9 còn 1.993 ảnh duy nhất theo sha256. Fixture Day6 `t10_domain_shift` (6 batch × 40 ảnh mô phỏng: source, đêm, mưa, đổi camera, đổi thành phố, chạng vạng) được **lược còn 5 ảnh/batch** (5 ảnh khác nhau nhất theo k-center trên embedding, danh sách ở [`lab/t10_keep.csv`](lab/t10_keep.csv), script [`lab/trim_t10.py`](lab/trim_t10.py)), vì 240 ảnh gần như cùng một khuôn làm lệch kho. Kho cuối có **1.783 ảnh**, **58 nhóm cảnh** theo metadata, **360 cặp gần trùng** theo dHash (lệch ≤ 10/64 bit). Mã ảnh (`i0000`…) giữ nguyên như trước khi lược. Danh sách đầy đủ ở [`lab/pool.csv`](lab/pool.csv).
 - **Chia tập.** Bài này chỉ chọn mẫu, không huấn luyện. Cả hai cách chọn từ cùng kho, không có tập test riêng.
 - **Quyền (chi tiết từng ảnh ở [`data_manifest.csv`](data_manifest.csv)).**
   - Day6 là ảnh **mô phỏng** do `tools/make_fixtures.py` sinh ra (seed 42), giấy phép CC0-1.0.
   - Day2 là tập con UA-DETRAC, CC-BY-4.0 theo README của Day02.
   - Day10 dùng COCO val2017: giấy phép Flickr của từng ảnh được tra trong `instances_val2017.json`.
   - Day4 dùng COCO train2017: giấy phép từng ảnh lấy theo `pool.json`.
-  - Cả 5 ảnh Day9 đã đổi tên đều khớp SHA-256 với ảnh COCO val2017. ID và giấy phép trong manifest đã được đối chiếu với `instances_val2017.json` và [bảng nguồn Day9](https://github.com/chuphu2004/K5-DAY9-L2-ChuThienPhu-2A202603114-AutoQC-Pipeline-Lab/blob/HEAD/data/ATTRIBUTION.csv).
-- **Quyết định chia sẻ.** Sheet hiển thị **35/40** ảnh. Hai ảnh Day9 vừa mở được thu nhỏ theo [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/):
-  - `i1612` (COCO 2153), *Philadelphia Phillies vs. Colorado Rockies May 28, 2008*, của [RiverRatt3](https://www.flickr.com/photos/44458147@N00/2535221304).
-  - `i1429` (COCO 332318), *Cows Grazing up South Fork*, của [wickenden](https://www.flickr.com/photos/wickenden/541175475).
-- **5 ảnh tiếp tục bị che.** `i1288` (363840) và `i1559` (872) có giấy phép CC BY 2.0 trong COCO nhưng chưa xác nhận được tác giả trên Flickr. Với `i1450` (110721), COCO ghi CC BY 2.0 còn trang Flickr của angeloangelo ghi “All rights reserved”. Ba ảnh này ở trạng thái `review`. Nhóm đặt `no` cho sheet có chú thích đối với `i1692` (3255) và `i1761` (11615), cùng giấy phép CC BY-NC-ND 2.0. [Nhật ký đối chiếu](lab/rights_review.csv)
+  - Day9 cũng là COCO val2017 nhưng ảnh đã bị đổi tên, nên không nối được giấy phép từng ảnh.
+- **Ảnh bị ẩn khi chia sẻ.** Có **11/40** ảnh đặt `share_allowed=review`: 7 ảnh Day9 (chưa nối được giấy phép) và 4 ảnh COCO giấy phép NoDerivs. Các ảnh này **bị che** trong sheet minh chứng, chỉ giữ ID.
 - **Mục đích dùng.** Toàn bộ dữ liệu chỉ dùng cho lab, phi thương mại.
 - **Mô hình.** YOLO26n-seg (Ultralytics, AGPL-3.0), chỉ dùng để suy luận embedding và độ tin cậy.
-- **Giới hạn.** Nhóm cảnh theo metadata không đồng đều giữa các repo: Day9 nhóm theo lớp chiếm đa số, COCO nhóm theo supercategory. Hơn một nửa kho là ảnh mô phỏng Day6.
+- **Giới hạn.** Nhóm cảnh theo metadata không đồng đều giữa các repo: Day9 nhóm theo lớp chiếm đa số, COCO nhóm theo supercategory. Khoảng 43% kho (769/1.783) vẫn là ảnh mô phỏng Day6.
 
 ### Cài đặt và chạy lại
 
@@ -128,100 +125,85 @@ Môi trường: Python 3.10.12, ultralytics 8.4.208, torch 2.14.1+cpu, numpy 2.2
 ```bash
 cd C/lab
 export LAB_REPOS="/đường/dẫn/tới/Lab repos"            # thư mục chứa Day1..Day12
-export COCO_ANN="/đường/dẫn/tới/annotations/instances_val2017.json"  # cho make_submission.py
-python build_pool.py          # -> pool.csv (gom ảnh, gộp sha256, dHash, nhóm cảnh + cờ khó từ metadata)
-python features.py yolo26n-seg.pt  # -> features.npz (embedding + max conf YOLO26n-seg, ~5 phút CPU)
+python build_pool.py          # -> pool.csv (gom ảnh, gộp sha256, dHash, nhóm cảnh + cờ khó; lược t10 theo t10_keep.csv)
+python features.py            # -> features.npz (embedding + max conf YOLO26n-seg, ~5 phút CPU)
 python select_samples.py 20   # -> results.json, sheet_*.jpg (5 cách × nhiều seed; đọc review.csv nếu có)
+python select_samples.py 15   # -> results_B15.json (tương tự với 25 -> results_B25.json)
 python make_submission.py     # -> submission.json, data_manifest.csv, evidence/*
 python export_folders.py      # (tuỳ chọn) -> tong_hop_anh/: ca_kho/, ca_trung/ có chú thích trên từng ảnh
 ```
 
-**Bước demo nhanh.** Từ `C/lab`, chạy `python select_samples.py 20` với NumPy ≥ 2, Pillow và font DejaVu Sans. Lệnh đọc `pool.csv`, `features.npz` và `review.csv` đã có trong repo. Khi thiếu ảnh gốc, bảng số liệu vẫn tính được và các ô thiếu ảnh trên sheet demo hiện màu xám. Hai sheet dùng để trình bày nằm trong `C/evidence/`.
-
-Để tạo lại bộ minh chứng bằng `make_submission.py`, cần ảnh gốc của các mẫu đã chọn, tệp COCO ở `COCO_ANN` và `Day4/*/src/lab/pool.json` trong `LAB_REPOS`. Khi kiểm quyền cho dữ liệu mới, đặt `RIGHTS_CHECKER` thành tên người kiểm.
+**Bước demo nhanh.** `features.npz` đã có sẵn trong repo, nên chỉ cần chạy `python select_samples.py 20`. Lệnh này tự in bảng so sánh, mất khoảng 1–2 phút.
 
 ### Đối chứng và kết quả
 
 **Điều kiện so sánh.**
-- Cùng kho 1.993 ảnh, cùng K = 20.
+- Cùng kho 1.783 ảnh, cùng K = 20.
 - **Đối chứng (baseline):** chọn ngẫu nhiên đều, seed 0.
 - **Đề xuất (proposed):** khử gần trùng, rồi k-means, rồi mỗi cụm lấy ảnh tin cậy thấp nhất (seed 0).
 - Đơn vị đếm là **ảnh**.
 
 **Cách kiểm chứng (độc lập với điểm của thuật toán).**
 - `scene_id` và `verified` đều do một người rà bằng mắt từng ảnh ([`lab/review.csv`](lab/review.csv)).
-- Việt Anh rà lại đủ 40 ảnh seed 0. Hai người khớp nhãn cảnh ở **34/40 ảnh (85%)** và khớp nhãn khó/dễ ở **26/40 ảnh (65%), Cohen’s κ = 0,278**. Trong 14 ảnh lệch độ khó, 9 ảnh chỉ Phú đánh khó và 5 ảnh chỉ Việt Anh đánh khó. [Phiếu lần hai](lab/review2.csv) · [Mã tính đồng thuận](lab/agreement.py)
 - Đối chiếu thêm với nhóm cảnh trong metadata của repo.
-- Kiểm **toàn bộ 190/190 cặp** mỗi cách bằng dHash, rồi xem lại bằng mắt 5 cặp gần nhất mỗi cách. Cặp gần nhất vẫn lệch 19/64 bit.
+- Kiểm **toàn bộ 190/190 cặp** mỗi cách bằng dHash, rồi xem lại bằng mắt 5 cặp gần nhất mỗi cách. Cặp gần nhất vẫn lệch 17/64 bit (baseline) và 19/64 bit (proposed).
 
 **Kết quả trên lần chọn được nộp (seed 0):**
 
 | Chỉ số | Baseline (ngẫu nhiên) | Proposed (đa dạng + bất định) |
 |---|---|---|
-| Số nhóm cảnh, rà mắt (`scene_id` khác nhau) | 11 / 20 ảnh | **14 / 20 ảnh** |
-| Số nhóm cảnh theo metadata repo | 15 | **18** |
+| Số nhóm cảnh, rà mắt (`scene_id` khác nhau) | 11 / 20 ảnh | **16 / 20 ảnh** |
+| Số nhóm cảnh theo metadata repo | 12 | **16** |
 | Cặp gần trùng / cặp đã kiểm | 0 / 190 | 0 / 190 |
-| Tỷ lệ mẫu khó đã xác minh (`verified=true`) | **10 / 20 = 50%** | 8 / 20 = 40% |
-
-Bảng rà seed 0 của Phú cho cả năm phương pháp nằm trong [báo cáo thí nghiệm ban đầu](lab/REPORT.md).
-
-Ở lượt rà của Việt Anh, baseline phủ 12 cảnh và có 4/20 ca khó, proposed phủ 13 cảnh và có 10/20 ca khó. Cả hai người đều thấy proposed phủ nhiều cảnh hơn.
+| Tỷ lệ mẫu khó đã xác minh (`verified=true`) | **11 / 20 = 55%** | 10 / 20 = 50% |
+| Ảnh rác không gán nhãn được (nhiễu thuần) | 0 / 20 | 1 / 20 (`i0825`) |
 
 **Độ ổn định qua nhiều seed** (số liệu ở [`lab/results.json`](lab/results.json); `lowconf`, `kmeans`, `kcenter` là các cách thử thêm):
 
 | Cách | Số nhóm cảnh (metadata) | Số repo | Cặp gần trùng | Tỷ lệ khó (metadata) |
 |---|---|---|---|---|
-| random (50 seed) | 14,6 ± 1,6 | 4,9 | 0,06 | **0,18 ± 0,10** |
-| chỉ tin cậy thấp (10 seed) | 8,4 ± 0,9 | **1,0** | 0,50 | 0,08 |
-| kmeans (10 seed) | 14,0 ± 0,8 | 5,9 | 0 | 0,12 |
-| kcenter (10 seed) | 12,6 ± 0,9 | 4,7 | 0 | 0,08 |
-| **proposed (10 seed)** | **16,4 ± 0,9** | 5,4 | 0 | 0,10 ± 0,03 |
+| random (50 seed) | 13,8 ± 2,0 | 5,0 | 0,04 | **0,12 ± 0,08** |
+| chỉ tin cậy thấp (10 seed) | 7,9 ± 0,7 | **1,0** | 0,60 | 0,06 |
+| kmeans (10 seed) | 13,5 ± 1,4 | 6,0 | 0 | 0,11 |
+| kcenter (10 seed) | 12,2 ± 1,5 | 5,0 | 0 | 0,10 |
+| **proposed (10 seed)** | **15,9 ± 0,8** | 5,1 | 0 | 0,10 ± 0,03 |
 
 Với K = 15 và K = 25, xu hướng vẫn giữ nguyên. Số nhóm cảnh của random, chỉ tin cậy thấp và proposed lần lượt là:
-- K = 15: 11,5 / 7,3 / **13,6**
-- K = 25: 17,2 / 9,3 / **19,4**
+- K = 15: 11,2 / 6,6 / **13,5** ([`lab/results_B15.json`](lab/results_B15.json))
+- K = 25: 15,9 / 8,6 / **19,0** ([`lab/results_B25.json`](lab/results_B25.json)); ở K = 25 proposed bắt đầu có 0,10 cặp gần trùng/lần chọn
 
 **Kết luận.**
-- **Độ đa dạng.** Cách đề xuất phủ nhiều cảnh hơn rõ rệt: thêm khoảng 2 nhóm và std thấp hơn. Không có cặp gần trùng, và kết quả rà mắt độc lập khớp với metadata.
-- **Ca khó.** Kết luận phụ thuộc người rà. Phú đánh khó 8/20 ảnh proposed và 10/20 ảnh baseline, còn Việt Anh đánh khó lần lượt 10/20 và 4/20. Hai lượt rà chưa cho thấy phương pháp nào giữ ca khó tốt hơn một cách nhất quán.
+- **Độ đa dạng.** Cách đề xuất phủ nhiều cảnh hơn rõ rệt: thêm khoảng 2 nhóm theo metadata, std thấp hơn một nửa; rà mắt độc lập cho 16 so với 11 loại cảnh. Không có cặp gần trùng ở K = 20.
+- **Ca khó.** Cách đề xuất giữ ca khó **ngang ngẫu nhiên, không tốt hơn**: 50% so với 55% khi rà mắt, 0,10 so với 0,12 theo metadata (trung bình nhiều seed). Sau khi lược t10, khoảng cách với ngẫu nhiên hẹp lại vì ngẫu nhiên không còn "trúng" nhiều ảnh t10 được metadata gắn khó.
 - **Chỉ chọn tin cậy thấp là bẫy.** Ở mọi seed, 100% ảnh được chọn đều thuộc Day6 (mô phỏng). Lần seed 0 còn chọn phải 2 ảnh nhiễu trắng không có gì để gán nhãn.
 
 ### Phân tích lỗi và bước tiếp theo
 
 - **Ca sai 1: độ tin cậy ≠ độ khó.**
-  - Ảnh người bị che khuất trong Day4 (`i0081`, `i0076`, `i0207`) được YOLO cho **conf ≈ 0,85**, nên cách đề xuất không ưu tiên chúng, dù Phú đánh dấu chúng là ca khó. Việt Anh đánh dấu `i0081` là dễ.
-  - Hai ảnh mô phỏng `i1007` và `i0566` có conf = 0. Phú đánh dấu cả hai là dễ, còn Việt Anh đánh dấu `i0566` là khó. Lý do là khác biệt miền (model huấn luyện trên ảnh thật), không phải vì ảnh khó.
-- **Ca sai 2: metadata và mắt người không khớp.** `i1233` thuộc batch `b4_city`, được metadata gắn là "domain shift" (khó), Phú thấy cảnh rõ và đánh dấu dễ, còn Việt Anh đánh dấu khó vì vật bị che khuất. Đây là lý do không dùng một nguồn bằng chứng duy nhất.
+  - Ảnh người bị che khuất trong Day4 (`i0081`, `i0076`, `i0207`) được YOLO cho **conf ≈ 0,85**, nên cách đề xuất không ưu tiên chúng, dù đây đúng là ca khó.
+  - Ngược lại, ảnh mô phỏng ban ngày rất dễ (`i1007`, `i0566`) lại có conf = 0. Lý do là khác biệt miền (model huấn luyện trên ảnh thật), không phải vì ảnh khó.
+- **Ca sai 2: chọn phải ảnh rác.** Proposed lấy ảnh tin cậy thấp nhất mỗi cụm nên với cụm "ảnh nhiễu" nó chọn `i0825` (nhiễu trắng thuần, conf = 0): tốn 1/20 ngân sách mà không gán nhãn được. Cách xử lý: lọc ảnh hỏng/nhiễu trước khi chọn (QC như Day9).
+- **Ca sai 3: metadata và mắt người không khớp.** `i1233` thuộc batch `b4_city`, được metadata gắn là "domain shift" (khó), nhưng nhìn bằng mắt thì cảnh rõ, dễ gán nhãn. Đây là lý do không dùng một nguồn bằng chứng duy nhất.
 - **Giới hạn.**
   - Embedding lấy từ detector nhỏ (YOLO26n): tách tốt "mô phỏng và ảnh thật" nhưng kém trong việc phân biệt cảnh bên trong COCO.
-  - Cả hai lượt chỉ rà seed 0. Giao diện lần hai chỉ hiện ảnh và ID. Việt Anh đã xem một sheet có chú thích và tham khảo gợi ý phân loại cho một số ảnh trong lúc chấm, nên mức đồng thuận trên đây chưa đo được sự đồng thuận trong điều kiện làm mù hoàn toàn.
+  - Việc rà mắt chỉ do 1 người làm, trên lần seed 0.
   - dHash không bắt được trường hợp cùng nền nhưng khác vật.
 - **Bước tiếp theo.**
-  1. Rà bằng mắt các ảnh do hạn ngạch ca khó chọn để đánh giá kết quả thử thêm dưới đây.
+  1. Dành riêng một hạn ngạch khoảng 5/20 ảnh cho ca khó, lấy từ tag điều kiện có sẵn (đêm, mưa, IR, che khuất) thay vì dùng conf của model lệch miền.
   2. Thay YOLO bằng embedding CLIP/DINOv2.
-  3. Thống nhất đối tượng cần gán nhãn và xem lại 14 ảnh lệch độ khó trước lần đánh giá tiếp theo.
+  3. Cho 2 người rà độc lập và đo mức đồng thuận (Cohen's κ).
 
-**Thử thêm với hạn ngạch 5/20 ảnh khó.** Sau bước khử gần trùng, `quota` chọn 15 ảnh theo cách proposed. Năm vị trí còn lại lấy từ các ảnh có `hard_meta=1`, loại các ứng viên gần trùng với 15 ảnh đầu, rồi gom thành 5 cụm và lấy ảnh có conf thấp nhất mỗi cụm. Chạy `python select_samples.py 20 --quota` trong `C/lab`. Bảng dùng cùng 10 seed (0–9) cho cả ba cách. [Kết quả từng seed và ID ảnh](lab/results_quota.json)
+Phiếu rà lần hai của v1 và dữ liệu dùng để tính đồng thuận được lưu trong [thư mục v1](lab/v1/). Chạy `python agreement.py --v1` trong `C/lab` để tính lại trên đúng 40 ảnh cũ. Đối chiếu SHA-256 cho thấy 13/40 ảnh v2 đã xuất hiện ở v1, còn 27 ảnh mới cần rà nếu muốn báo mức đồng thuận cho v2.
 
-| Cách chọn | Số nhóm cảnh theo metadata (TB ± độ lệch chuẩn) | Cặp gần trùng trên 190 cặp mỗi seed (TB) | Ảnh có tag khó (TB) |
-|---|---:|---:|---:|
-| Random | 15,1 ± 1,45 | 0 | 22% |
-| Proposed | 16,4 ± 0,92 | 0 | 10% |
-| Proposed với hạn ngạch | 17,8 ± 0,87 | 0 | 33% |
-
-Hạn ngạch tăng cả số nhóm cảnh và tỷ lệ ảnh mang tag khó. Vì `hard_meta` cũng dùng để chọn 5 ảnh, con số 33% chỉ đo mức phủ tag. Tỷ lệ ca khó theo mắt người của phương pháp này còn chờ rà.
+**Thử hạn ngạch trên v2.** Trên cùng 10 seed, dành 5/20 vị trí cho ảnh có cờ khó cho trung bình 17,0 nhóm cảnh và 35% ảnh có cờ khó, so với 15,9 nhóm và 9,5% ở proposed. Cả hai có 0 cặp gần trùng. [Kết quả từng seed](lab/results_quota.json)
 
 ### Demo và đóng góp
 
 | Thành viên | Việc đã làm |
 |---|---|
-| Chu Thiện Phú (2A202603114) | Gom kho ảnh từ các repo lab, chạy 5 cách chọn, rà mắt 96 ảnh, viết báo cáo và minh chứng |
-| Nguyễn Việt Anh (2A202603095) | Đối chiếu nguồn và quyền của 7 ảnh bằng script, rà lần hai 40 ảnh và đo đồng thuận, thử hạn ngạch ca khó, chạy lại demo và kiểm định dạng nộp |
+| Chu Thiện Phú (2A202603114) | Gom kho ảnh từ các repo lab, chạy 5 cách chọn, rà mắt 141 ảnh, lược t10 còn 5 ảnh/batch, viết báo cáo và minh chứng |
+| Nguyễn Việt Anh (2A202603095) | Rà 40 ảnh của kho v1, đo đồng thuận, đối chiếu quyền 7 ảnh và thử hạn ngạch ca khó. [Báo cáo của Việt Anh](lab/REPORT.md) |
 
-**Demo một phút.** Trong `C/lab`, chạy `python select_samples.py 20` và so hai sheet trong `../evidence/`. Theo lượt rà của Phú ở seed 0, proposed phủ 14 cảnh so với 11 của random và có 8 ca khó so với 10. Nhìn ô cuối của baseline, `i0081`: người bị che khuất, YOLO vẫn cho conf 0,86. Trong khi đó, hai cảnh mô phỏng `i1007` và `i0566` đều có conf 0. Dùng conf thấp để chọn trong từng cụm vì vậy có thể bỏ sót người bị che và ưu tiên cảnh mô phỏng dễ.
+**Bước demo.** Chạy `python select_samples.py 20`, rồi mở `evidence/sheet_baseline.jpg` và `evidence/sheet_proposed.jpg` để so sánh trực tiếp. Sau đó giải thích ca sai `i0081`: người bị che khuất nhưng conf 0,86, nên cách đề xuất bỏ qua.
 
-**Phiếu rà độc lập.** Trong `C/lab`, đặt `LAB_REPOS` trỏ đến thư mục ảnh gốc và chạy `python prepare_review.py`. Script kiểm SHA-256 và tạo thư mục riêng `review2_private/`. Xem ảnh trong `images/` theo ID trên phiếu, chọn `scene_visual` từ `scene_labels.txt`. Điền `hard_visual=1` nếu khó vì tối, mưa, nhòe, lóa, IR/đen trắng, che khuất, vật rất nhỏ hoặc chồng lấn. Ghi 0 nếu dễ. Với nhiễu thuần, ghi `junk=1, hard_visual=0`; các ảnh có thể gán nhãn ghi `junk=0`. Chỉ mở minh chứng của lần một sau khi hoàn tất phiếu. Lưu phiếu đã điền thành `C/lab/review2.csv` rồi chạy `python agreement.py` từ `C/lab`. Kiểm định dạng nộp bằng `python validate_submission.py`.
-
-Để chấm từng ảnh trong trình duyệt, chạy `python3 review_web.py` từ `C/lab` rồi mở [trang rà trên máy](http://127.0.0.1:8016/). Chọn cảnh và một trong ba mức Dễ, Khó hoặc Nhiễu thuần. Trang tự lưu vào `review2_private/review2.csv` và mở ảnh đầu tiên còn thiếu nhãn khi quay lại. Khi đủ phiếu, có thể chạy trực tiếp `python3 agreement.py review2_private/review2.csv`.
-
-**Thử thách bổ sung.** [`lab/export_folders.py`](lab/export_folders.py) xuất toàn bộ ca khó (393 ảnh) và ca trùng: 362 nhóm trùng byte và 94 cụm gần trùng. Mỗi ảnh có chú thích ngay trên ảnh. Thư mục này không đưa lên git vì có ảnh chưa rõ quyền chia sẻ.
+**Thử thách bổ sung.** [`lab/export_folders.py`](lab/export_folders.py) xuất toàn bộ ca khó (240 ảnh) và ca trùng: 362 nhóm trùng byte (748 file) và 88 cụm gần trùng (294 ảnh). Mỗi ảnh có chú thích ngay trên ảnh. Thư mục này không đưa lên git vì có ảnh chưa rõ quyền chia sẻ.

@@ -45,11 +45,14 @@ def report(first, second, ids):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("review2", nargs="?", type=Path, default=HERE / "review2.csv")
+    parser.add_argument("review2", nargs="?", type=Path, default=None)
+    parser.add_argument("--v1", action="store_true", help="Tính trên hai phiếu và danh sách chọn của kho v1")
     args = parser.parse_args()
-    with (HERE.parent / "evidence/selected.csv").open(encoding="utf-8", newline="") as stream:
+    folder = HERE / "v1" if args.v1 else HERE
+    selection = folder / "selected.csv" if args.v1 else HERE.parent / "evidence/selected.csv"
+    with selection.open(encoding="utf-8", newline="") as stream:
         selected = {row["sample_id"] for row in csv.DictReader(stream)}
     try:
-        report(read_review(HERE / "review.csv"), read_review(args.review2), selected)
+        report(read_review(folder / "review.csv"), read_review(args.review2 or folder / "review2.csv"), selected)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
