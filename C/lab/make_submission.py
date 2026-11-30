@@ -35,15 +35,24 @@ day4 = json.load(open(next(LAB.glob("Day4/*/src/lab/pool.json"))))
 day4 = {e["file"]: e for k in ("persons", "persons_extra", "faces", "faces_extra") for e in day4[k]}
 
 
+SOURCE_REVISIONS = {
+    "Day2": "5bf7f8bbf42fdf2d65ef99cd8f5c275db1dcae8d",
+    "Day6": "e73265a489bd3dca573af22d82371b675b6d3563",
+}
+
+
 def rights(r):
     """-> source_name, source_url, source_version, source_item_id, license_ref, rights_status, share_allowed"""
     name = Path(r["path"]).name
     repo = r["repo"]
+    if repo in SOURCE_REVISIONS:
+        _, repository, path = r["path"].split("/", 2)
+        url = f"https://github.com/chuphu2004/{repository}/blob/{SOURCE_REVISIONS[repo]}/{path}"
     if repo == "Day6":
-        return ("AI20K Day06 synthetic fixtures", "", "seed 42", Path(r["path"]).stem,
+        return ("AI20K Day06 synthetic fixtures", url, "seed 42", Path(r["path"]).stem,
                 "CC0-1.0 (synthetic, fixtures/*/manifest.csv)", "allowed", "yes")
     if repo == "Day2":
-        return ("AI20K Day02 CCTV subset (UA-DETRAC)", "", "Day02", Path(r["path"]).stem,
+        return ("AI20K Day02 CCTV subset (UA-DETRAC)", url, "Day02", Path(r["path"]).stem,
                 "CC-BY-4.0 theo Day02 README", "allowed", "yes")
     if repo == "Day10" and name in coco_img:
         im = coco_img[name]
