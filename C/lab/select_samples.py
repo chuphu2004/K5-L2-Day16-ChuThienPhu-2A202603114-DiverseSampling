@@ -115,9 +115,11 @@ def sheet(sel, name, review, hide=()):
     for k, i in enumerate(sel):
         r = pool[i]
         x, y = (k % cols) * tw, (k // cols) * (th + 30)
-        if r["id"] in hide:  # chưa rõ quyền chia sẻ -> không hiển thị ảnh gốc
+        missing = not (LAB / r["path"]).exists()  # máy không có repo lab gốc -> vẫn chạy, ô xám
+        if r["id"] in hide or missing:  # chưa rõ quyền chia sẻ -> không hiển thị ảnh gốc
             dr.rectangle([x + 3, y + 3, x + tw - 3, y + th - 3], fill=(200, 200, 200))
-            dr.text((x + 12, y + th // 2 - 6), "ẩn: share_allowed=review", fill="black", font=FONT)
+            msg = "thiếu ảnh gốc (LAB_REPOS)" if missing else "ẩn: share_allowed=review"
+            dr.text((x + 12, y + th // 2 - 6), msg, fill="black", font=FONT)
         else:
             t = Image.open(LAB / r["path"]).convert("RGB")
             t.thumbnail((tw - 6, th - 6))
