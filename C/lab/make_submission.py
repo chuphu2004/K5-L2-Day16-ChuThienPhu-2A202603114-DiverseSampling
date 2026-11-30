@@ -27,7 +27,10 @@ assert all(len(v) == K for v in picks.values()) and 15 <= K <= 25
 # --- quyền sử dụng ---
 coco = json.load(open(COCO_ANN))
 lic_name = {l["id"]: l["name"] for l in coco["licenses"]}
+lic_url = {l["id"]: l["url"].replace("http:", "https:") for l in coco["licenses"]}
 coco_img = {im["file_name"]: im for im in coco["images"]}
+with (HERE / "rights_review.csv").open(encoding="utf-8", newline="") as f:
+    audits = {r["sample_id"]: r for r in csv.DictReader(f)}
 day4 = json.load(open(next(LAB.glob("Day4/*/src/lab/pool.json"))))
 day4 = {e["file"]: e for k in ("persons", "persons_extra", "faces", "faces_extra") for e in day4[k]}
 
@@ -65,16 +68,35 @@ def sha256(p):
 
 EV.mkdir(parents=True, exist_ok=True)
 ids = [i for m in ("baseline", "proposed") for i in picks[m]]
+hide = set()
+manifest_rows = []
+for i in dict.fromkeys(ids):
+    r = pool[i]
+    sn, url, ver, item, lic, st, share = rights(r)
+    checksum = f"sha256:{sha256(r['path'])}"
+    checked_on, checker = TODAY, CHECKER
+    if i in audits:
+        audit = audits[i]
+        if audit["checksum"] != checksum:
+            raise ValueError(f"{i}: ảnh khác với bản đã kiểm quyền")
+        item = audit["coco_id"]
+        im = coco_img[f"{int(item):012d}.jpg"]
+        url = audit["source_page"] or im["flickr_url"]
+        lic = f"{lic_name[im['license']]} ({lic_url[im['license']]}) — {audit['note']}"
+        share = audit["share_allowed"]
+        checked_on, checker = audit["checked_on"], audit["checked_by"]
+    if share != "yes":
+        hide.add(i)
+    manifest_rows.append([i, sn, url, ver, item, TODAY, lic, st, "lab-noncommercial",
+                          checked_on, checker, share, "none (evidence/sheet_*.jpg là thumbnail)",
+                          checksum, "pool", r["group"]])
+
 with open(C / "data_manifest.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["sample_id", "source_name", "source_url", "source_version", "source_item_id", "access_date", "license_ref",
                 "rights_status", "approved_use", "rights_checked_on", "rights_checked_by", "share_allowed",
                 "transformations", "checksum", "role", "group_id"])
-    for i in dict.fromkeys(ids):
-        r = pool[i]
-        sn, url, ver, item, lic, st, share = rights(r)
-        w.writerow([i, sn, url, ver, item, TODAY, lic, st, "lab-noncommercial", TODAY, CHECKER, share,
-                    "none (evidence/sheet_*.jpg là thumbnail)", f"sha256:{sha256(r['path'])}", "pool", r["group"]])
+    w.writerows(manifest_rows)
 
 with open(EV / "selected.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
@@ -101,7 +123,6 @@ with open(EV / "pairs.csv", "w", newline="", encoding="utf-8") as f:
         stat[m] = (dup, n)
 
 import select_samples as ss  # noqa: E402  (vẽ lại sheet, che ảnh chưa rõ quyền chia sẻ)
-hide = {i for i in ids if rights(pool[i])[6] != "yes"}
 idx = {r["id"]: k for k, r in enumerate(ss.pool)}
 for m, sel in picks.items():
     ss.sheet([idx[i] for i in sel], f"public_{m}", review, hide)
@@ -113,7 +134,7 @@ sub["protocol"].update({
     "baseline": {"name": "Chọn ngẫu nhiên đều", "seed": 0},
     "proposed": {"name": "Khử gần trùng dHash + k-means trên embedding YOLO26n + mỗi cụm lấy ảnh tin cậy thấp nhất", "seed": 0},
     "split_rule": "Cả hai cách chọn từ cùng kho ứng viên (role=pool), cùng K; kho = ảnh dữ liệu gốc gom từ các repo lab Day1–Day12, đã gộp trùng sha256.",
-    "verification_rule": "Một người rà bằng mắt từng ảnh đã chọn (lab/review.csv): gán scene_id và xác nhận mẫu khó; đối chiếu thêm nhóm cảnh/cờ khó từ metadata repo, độc lập với embedding dùng để chọn.",
+    "verification_rule": "Nhãn scene_id và verified lấy từ lượt rà của Phú (lab/review.csv). Đối chiếu với metadata và phiếu của Việt Anh (lab/review2.csv) trên 40 ảnh v2 bằng lab/agreement.py.",
     "k": K,
     "pair_review_rule": "Kiểm toàn bộ C(K,2) cặp mỗi cách bằng dHash 64-bit (gần trùng khi lệch ≤ 10 bit); 5 cặp gần nhất mỗi cách được xem lại bằng mắt.",
     "hard_sample_rule": "Mẫu khó khi người rà xác nhận có điều kiện làm khó gán nhãn: đêm/thiếu sáng, mưa, mờ/nhòe, lóa, IR/đen trắng, đối tượng bị che khuất, rất nhỏ hoặc chồng lấn. Ảnh nhiễu thuần không có gì để gán nhãn không tính là khó.",
