@@ -107,7 +107,9 @@ def dhash(p):
 
 
 def main():
-    seen, out, dup, bad = {}, [], 0, []
+    # t10_domain_shift: mỗi batch chỉ giữ 5 ảnh khác nhau nhất (t10_keep.csv, sinh bởi trim_t10.py)
+    keep = {(r["group"], r["file"]) for r in csv.DictReader(open(OUT / "t10_keep.csv"))} if (OUT / "t10_keep.csv").exists() else None
+    seen, out, dup, bad, n, trimmed = {}, [], 0, [], 0, 0
     for p, repo, group, hard, note in rows():
         sha = hashlib.sha256(p.read_bytes()).hexdigest()
         if sha in seen:
@@ -120,13 +122,18 @@ def main():
         except Exception:  # ảnh hỏng (Day9 raw cố ý có) -> không đưa vào kho
             bad.append(str(p.relative_to(LAB)))
             continue
-        out.append(dict(id=f"i{len(out):04d}", repo=repo, group=group, hard_meta=hard, note=note,
+        n += 1  # id đánh theo mọi ảnh duy nhất -> id không đổi khi lược t10 (review.csv vẫn khớp)
+        if keep is not None and group.startswith("Day6/t10-") and (group, p.name) not in keep:
+            trimmed += 1
+            continue
+        out.append(dict(id=f"i{n - 1:04d}", repo=repo, group=group, hard_meta=hard, note=note,
                         w=w, h=h, dhash=f"{hsh:016x}", sha=sha[:16], path=str(p.relative_to(LAB))))
     with open(OUT / "pool.csv", "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(out[0]))
         wr.writeheader()
         wr.writerows(out)
-    print(f"{len(out)} ảnh duy nhất, {dup} bản trùng sha bị gộp, {len(bad)} ảnh hỏng bỏ qua: {bad}")
+    print(f"{len(out)} ảnh trong kho, {dup} bản trùng sha bị gộp, {len(bad)} ảnh hỏng bỏ qua: {bad}, "
+          f"{trimmed} ảnh t10 bị lược")
     print(Counter(r["repo"] for r in out))
     print(f"{len({r['group'] for r in out})} nhóm cảnh (metadata), {sum(r['hard_meta'] for r in out)} ảnh khó theo metadata")
 

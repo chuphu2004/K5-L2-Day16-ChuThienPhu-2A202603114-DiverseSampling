@@ -144,7 +144,7 @@ def main():
         sheet(sel, m, review)
     pool_m = dict(groups=len({r["group"] for r in pool}), hard_meta=float(np.mean([int(r["hard_meta"]) for r in pool])),
                   lowconf=float(np.mean(U >= 0.75)), reps_after_dedup=len(REPS))
-    json.dump(dict(B=B, ham=HAM, pool=pool_m, summary=summary, picks_seed0=picks), open(HERE / "results.json", "w"), indent=1)
+    json.dump(dict(B=B, ham=HAM, pool=pool_m, summary=summary, picks_seed0=picks), open(HERE / ("results.json" if B == 20 else f"results_B{B}.json"), "w"), indent=1)
     print("pool:", pool_m)
     print(f"{'method':8} " + " ".join(f"{k:>16}" for k in summary["random"]))
     for m in methods:

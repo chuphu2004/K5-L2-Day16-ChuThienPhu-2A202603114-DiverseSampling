@@ -23,25 +23,25 @@
 | `C/data_manifest.csv` | 40 ảnh (20 baseline + 20 proposed), mỗi ảnh có nguồn, giấy phép và `checksum` sha256 |
 | `C/evidence/selected.csv` | 2 × 20 dòng; `verified` và `scene_id` lấy từ lần rà mắt của Phú (`C/lab/review.csv`) |
 | `C/evidence/pairs.csv` | 190 cặp mỗi cách, kiểm bằng dHash 64-bit (gần trùng khi lệch ≤ 10 bit) |
-| `C/evidence/sheet_baseline.jpg`, `C/evidence/sheet_proposed.jpg` | Ảnh đã chọn; 7 ảnh chưa rõ quyền bị che xám |
+| `C/evidence/sheet_baseline.jpg`, `C/evidence/sheet_proposed.jpg` | Ảnh đã chọn; 11 ảnh chưa rõ quyền bị che xám |
 | `C/README.md` | Khung báo cáo đã điền đủ 6 mục |
 
 Hai cách được so sánh:
 - **Baseline:** chọn ngẫu nhiên, seed 0.
 - **Proposed:** khử gần trùng bằng dHash, rồi k-means trên embedding YOLO26n-seg, rồi trong mỗi cụm lấy ảnh có độ tin cậy thấp nhất (seed 0).
 
-Kho ứng viên có **1.993 ảnh** duy nhất, gom từ các repo lab Day1–Day12 của Phú.
+Kho ứng viên có **1.783 ảnh**, gom từ các repo lab Day1–Day12 của Phú (1.993 ảnh duy nhất theo sha256, rồi lược fixture Day6 `t10_domain_shift` còn 5 ảnh/batch theo `C/lab/t10_keep.csv`).
 
 ### Số liệu chính (seed 0, K = 20)
 
 | Chỉ số | Baseline | Proposed |
 |---|---|---|
-| Nhóm cảnh khi rà mắt (`scene_id` khác nhau) | 11 | **14** |
-| Nhóm cảnh theo metadata repo | 15 | **18** |
+| Nhóm cảnh khi rà mắt (`scene_id` khác nhau) | 11 | **16** |
+| Nhóm cảnh theo metadata repo | 12 | **16** |
 | Cặp gần trùng / cặp đã kiểm | 0/190 | 0/190 |
-| Mẫu khó đã xác minh (`verified=true`) | **10/20** | 8/20 |
+| Mẫu khó đã xác minh (`verified=true`) | **11/20** | 10/20 |
 
-Khi chạy nhiều seed, số nhóm cảnh theo metadata là random 14,6 ± 1,6 và proposed 16,4 ± 0,9 (xem `C/lab/results.json`).
+Khi chạy nhiều seed, số nhóm cảnh theo metadata là random 13,8 ± 2,0 và proposed 15,9 ± 0,8 (xem `C/lab/results.json`; K = 15/25 ở `results_B15.json`, `results_B25.json`).
 
 Kết luận hiện tại: cách đề xuất đa dạng hơn, nhưng **không** giữ ca khó tốt hơn ngẫu nhiên, vì độ tin cậy của YOLO không phản ánh độ khó thật.
 
@@ -73,20 +73,22 @@ Làm theo thứ tự (a) → (f). Mục (d) là tuỳ chọn.
 - **Không** tự sửa `review.csv` hay `selected.csv` theo người 2. Nếu hai người lệch nhau nhiều thì báo Phú.
 - Muốn xem ảnh để rà: xem mục 5, "Biện pháp thay thế".
 
-**(c) Xác minh quyền của 7 ảnh có `share_allowed=review`** (trong `C/data_manifest.csv`)
-- 5 ảnh từ Day9, là COCO val2017 nhưng đã bị đổi tên nên chưa nối được `coco_id`. Cần tìm `coco_id` và giấy phép thật của từng ảnh:
+**(c) Xác minh quyền của 11 ảnh có `share_allowed=review`** (trong `C/data_manifest.csv`)
+- 7 ảnh từ Day9, là COCO val2017 nhưng đã bị đổi tên nên chưa nối được `coco_id`. Cần tìm `coco_id` và giấy phép thật của từng ảnh:
 
   | sample_id | source_item_id (tên trong Day9) |
   |---|---|
-  | i1288 | img_0013.jpg |
-  | i1612 | gold_val_028.jpg |
-  | i1450 | img_0184.jpg |
-  | i1429 | img_0163.jpg |
-  | i1559 | test_074.jpg |
+  | i1287 | img_0012.jpg |
+  | i1334 | img_0061.jpg |
+  | i1362 | img_0090.jpg |
+  | i1651 | calib_027.jpg |
+  | i1335 | img_0062.jpg |
+  | i1507 | test_020.jpg |
+  | i1645 | calib_021.jpg |
 
-- 2 ảnh COCO có giấy phép NoDerivs: `i1692` (coco id 3255) và `i1761` (coco id 11615). Ảnh thumbnail hoặc ảnh có chú thích được coi là bản phái sinh, nên mặc định để `review`. Cần quyết định giữ `review` hay đổi.
+- 4 ảnh COCO có giấy phép NoDerivs: `i1761` (coco id 11615), `i1671` (coco id 1425), `i1692` (coco id 3255), `i1716` (coco id 6614). Ảnh thumbnail hoặc ảnh có chú thích được coi là bản phái sinh, nên mặc định để `review`. Cần quyết định giữ `review` hay đổi.
 - Cột `rights_checked_by` hiện ghi `Chu Thien Phu` cho cả 40 dòng. Người nào kiểm lại thì cập nhật tên người đó và ngày `rights_checked_on`.
-- **Xong khi:** mỗi dòng trong 7 dòng có giấy phép cụ thể và `share_allowed` là `yes` hoặc `no` có lý do, hoặc vẫn là `review` kèm ghi chú vì sao.
+- **Xong khi:** mỗi dòng trong 11 dòng có giấy phép cụ thể và `share_allowed` là `yes` hoặc `no` có lý do, hoặc vẫn là `review` kèm ghi chú vì sao.
 - Chỉ bỏ che xám trong `evidence/sheet_*.jpg` cho những ảnh có `share_allowed=yes`. Sheet được vẽ lại bằng `make_submission.py`; nếu không chạy lại được script đó thì để nguyên sheet.
 
 **(d) Tuỳ chọn: cải tiến đã nêu trong README, mục "Bước tiếp theo"**
@@ -95,7 +97,7 @@ Làm theo thứ tự (a) → (f). Mục (d) là tuỳ chọn.
    - Báo số nhóm cảnh, số cặp gần trùng và tỷ lệ khó so với random/combo.
 2. **Đổi embedding:** thử CLIP hoặc DINOv2 thay cho YOLO26n.
    - Viết ra file riêng, ví dụ `features_clip.npz`, **không ghi đè** `features.npz`.
-   - Cách này cần ảnh gốc của cả 1.993 ảnh.
+   - Cách này cần ảnh gốc của cả 1.783 ảnh.
 - **Xong khi:** có thêm một bảng kết quả trong README, ghi rõ là "thử thêm", không thay kết quả chính trừ khi Phú đồng ý.
 
 **(e) Chuẩn bị demo**
@@ -135,7 +137,9 @@ build_pool.py → features.py → select_samples.py → make_submission.py → e
 | `make_submission.py` | `results.json`, `pool.csv`, `review.csv`, `C/submission.json`, `instances_val2017.json`, `Day4/*/src/lab/pool.json` | `C/submission.json`, `C/data_manifest.csv`, `C/evidence/*` | **Có** (đọc ảnh để tính sha256 và vẽ sheet) |
 | `export_folders.py` | `pool.csv`, `review.csv`, ảnh | `tong_hop_anh/` (bị gitignore) | **Có** |
 
-Các file đã commit: `pool.csv`, `features.npz`, `review.csv`, `results.json`. Nhờ đó, phần tính toán chọn mẫu và chỉ số **không cần** chạy lại hai bước `build_pool.py` và `features.py`.
+Lược Day6 `t10_domain_shift`: `trim_t10.py` (chạy một lần, đã chạy) chọn 5 ảnh khác nhau nhất mỗi batch → `t10_keep.csv`; `build_pool.py` đọc file này để bỏ 210 ảnh t10 còn lại, giữ nguyên mã ảnh `iXXXX`. Không chạy lại `trim_t10.py` trừ khi muốn đổi danh sách.
+
+Các file đã commit: `pool.csv`, `features.npz`, `review.csv`, `results.json`, `results_B15.json`, `results_B25.json`, `t10_keep.csv`. Nhờ đó, phần tính toán chọn mẫu và chỉ số **không cần** chạy lại hai bước `build_pool.py` và `features.py`.
 
 **Lưu ý:** `select_samples.py` chạy được cả khi máy không có ảnh gốc. Ảnh thiếu được vẽ thành ô xám "thiếu ảnh gốc (LAB_REPOS)" trong `C/lab/sheet_*.jpg`, còn số liệu và `results.json` không đổi (đã kiểm tra với `LAB_REPOS=/nonexistent`). Riêng `make_submission.py` vẫn cần ảnh gốc, vì phải tính sha256.
 
@@ -162,7 +166,7 @@ Các file đã commit: `pool.csv`, `features.npz`, `review.csv`, `results.json`.
 | Chỉ cần xem 40 ảnh để rà mắt (việc b) | Ảnh COCO: mở `source_url` (Flickr) hoặc `http://images.cocodataset.org/val2017/<12 chữ số coco id>.jpg` với `source_item_id` trong `data_manifest.csv`. Ảnh Day6 mô phỏng và Day2: xem trên `C/evidence/sheet_*.jpg`. Ảnh Day9 đổi tên: lấy từ repo Day9 của mình (`data/{raw,test,gold_val,calib}/images/<source_item_id>`). |
 | Ảnh có `share_allowed=review` bị che trong sheet | Xem bằng `source_url` hoặc từ repo Day9 của mình. **Không** commit ảnh đó vào repo. |
 | `select_samples.py` thiếu ảnh gốc | Không cần sửa gì: ô ảnh thành màu xám, số liệu vẫn đúng. Chỉ cần ảnh gốc khi muốn nhìn ảnh để rà mắt. |
-| Không có GPU | Chạy CPU là đủ: `features.py` mất khoảng 5 phút cho 1.993 ảnh. |
+| Không có GPU | Chạy CPU là đủ: `features.py` mất khoảng 5 phút cho khoảng 2.000 ảnh. |
 | Không cài được ultralytics/torch | Bỏ qua `features.py` và dùng `features.npz` đã commit. |
 | Thiếu font DejaVu | `sudo apt install fonts-dejavu-core`, hoặc sửa hằng `FONT` sang một font TTF có hỗ trợ tiếng Việt. |
 | Thiếu `instances_val2017.json` | Tải `annotations_trainval2017.zip` từ cocodataset.org rồi đặt `COCO_ANN=...`. Nếu không làm được: **không chạy lại** `make_submission.py`, mà sửa trực tiếp `data_manifest.csv`/`selected.csv`, giữ nguyên header. |
@@ -175,5 +179,5 @@ Các file đã commit: `pool.csv`, `features.npz`, `review.csv`, `results.json`.
 3. Không đưa lên repo, vốn là **public**, bất kỳ ảnh nào có `share_allowed` khác `yes`.
 4. Không thêm dòng `Co-Authored-By` hay bất kỳ dòng ghi công AI nào vào commit hoặc PR.
 5. Làm trên branch riêng, ví dụ `vietanh/review2`, rồi mở PR vào `main` để Phú review. Không push thẳng lên `main`.
-6. Trước khi push, chạy lại `python select_samples.py 20` trong `C/lab`. Số liệu in ra phải khớp README: random 14,62 ± 1,60 nhóm, combo 16,40 ± 0,92; rà mắt seed 0 random 11 cảnh / 0,50 khó, combo 14 cảnh / 0,40 khó. Nếu lệch thì dừng lại và báo Phú, không sửa README cho khớp.
+6. Trước khi push, chạy lại `python select_samples.py 20` trong `C/lab`. Số liệu in ra phải khớp README: random 13,76 ± 2,02 nhóm, combo 15,90 ± 0,83; rà mắt seed 0 random 11 cảnh / 0,55 khó, combo 16 cảnh / 0,50 khó. Nếu lệch thì dừng lại và báo Phú, không sửa README cho khớp.
 7. Không ghi đè `review.csv` và `features.npz` của lần nộp chính. `select_samples.py` tự ghi lại `results.json` với cùng giá trị; nếu `git diff` cho thấy `results.json` đổi thì đừng commit. Kết quả thử thêm thì ghi ra file mới.

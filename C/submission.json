@@ -4,7 +4,7 @@
   "track": "C",
   "status": "completed",
   "protocol": {
-    "pool": "lab-repos-day1-12-v1 (1993 ảnh duy nhất theo sha256)",
+    "pool": "lab-repos-day1-12-v1 (1783 ảnh duy nhất theo sha256)",
     "evaluation_unit": "image",
     "baseline": {
       "name": "Chọn ngẫu nhiên đều",

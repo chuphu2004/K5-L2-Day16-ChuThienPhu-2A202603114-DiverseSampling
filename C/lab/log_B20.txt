@@ -1,0 +1,14 @@
+pool: {'groups': 58, 'hard_meta': 0.10487941671340438, 'lowconf': 0.2546270330902973, 'reps_after_dedup': 1577}
+method             groups            repos    neardup_pairs        hard_meta          lowconf
+random      13.76±2.02        5.00±0.87        0.04±0.20        0.12±0.08        0.23±0.08   
+lowconf      7.90±0.70        1.00±0.00        0.60±0.49        0.06±0.03        1.00±0.00   
+kmeans      13.50±1.43        6.00±0.45        0.00±0.00        0.11±0.05        0.23±0.05   
+kcenter     12.20±1.47        5.00±0.63        0.00±0.00        0.10±0.04        0.14±0.06   
+combo       15.90±0.83        5.10±0.70        0.00±0.00        0.10±0.03        0.56±0.04   
+
+rà mắt seed 0:
+random   n=20 scenes_visual=11 hard_visual=0.55 junk=0
+lowconf  n=20 scenes_visual=9 hard_visual=0.50 junk=2
+kmeans   n=20 scenes_visual=13 hard_visual=0.20 junk=0
+kcenter  n=20 scenes_visual=11 hard_visual=0.45 junk=0
+combo    n=20 scenes_visual=16 hard_visual=0.50 junk=1
