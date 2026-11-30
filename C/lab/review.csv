@@ -1,0 +1,97 @@
+id,scene_visual,hard_visual,junk,comment
+i1811,real-animal,0,0,hươu cao cổ rõ nét
+i0608,synth-road-dusk,0,0,
+i0533,synth-road-night,1,0,đêm
+i1863,real-people-outdoor,1,0,người bị cắt + ngựa nhỏ phía sau
+i1010,synth-road-night,1,0,đêm
+i1205,synth-road-day,0,0,
+i1115,synth-road-night,1,0,đêm
+i1929,real-food,0,0,
+i1257,synth-road-dusk,1,0,người ở xa rất nhỏ
+i1288,real-indoor-room,0,0,
+i0347,synth-road-dusk,1,0,vật nhỏ
+i1612,real-sports,0,0,
+i1258,synth-road-dusk,1,0,người ở xa rất nhỏ
+i0032,real-road,1,0,nhiều xe nhỏ
+i1082,synth-road-night,1,0,đêm
+i0148,real-people-outdoor,0,0,
+i1679,real-indoor-room,0,0,
+i1000,synth-road-day,0,0,
+i1450,real-vehicle,0,0,máy bay
+i0081,real-people-indoor,1,0,che khuất
+i0873,synth-road-rain,1,0,mưa + đêm
+i0380,synth-road-dark,1,0,thiếu sáng nặng
+i0983,synth-road-night,1,0,đêm
+i1070,synth-road-day,0,0,
+i0754,synth-road-night,1,0,đêm
+i0761,synth-road-day,0,0,
+i0769,synth-road-dusk,0,0,vật rõ
+i0825,synth-noise,0,1,nhiễu trắng thuần - không có gì để gán nhãn
+i1035,synth-road-night,1,0,đêm
+i1009,synth-road-day,0,0,
+i1007,synth-road-day,0,0,
+i1162,synth-road-blur,1,0,mờ
+i0756,synth-road-night,1,0,đêm
+i0435,synth-road-haze,1,0,sương/tương phản thấp
+i1028,synth-road-day,0,0,
+i0566,synth-road-dusk,0,0,ảnh nhỏ
+i0946,synth-noise,0,1,nhiễu trắng thuần
+i0301,synth-road-blur,1,0,mờ
+i0742,synth-road-day,0,0,
+i0434,synth-road-glare,1,0,lóe sáng
+i1629,real-food,0,0,
+i0907,synth-road-dusk,0,0,
+i0000,real-road,1,0,"mưa, đường ướt"
+i1746,real-street-snow,0,0,
+i0143,real-people-outdoor,0,0,
+i1983,real-car-interior-ir,1,0,ảnh hồng ngoại (IR)
+i0258,real-face,0,0,
+i0176,real-people-outdoor,0,0,
+i1410,real-sports,1,0,người rất nhỏ trên trời
+i1912,real-urban-building,0,0,
+i1727,real-people-beach,1,0,vật nhỏ (diều)
+i0053,real-road,1,0,chiều tối + nhòe chuyển động
+i1989,real-car-interior-ir,1,0,ảnh IR tài xế
+i1704,real-people-indoor,1,0,đám đông che nhau
+i0626,synth-road-dusk,0,0,
+i0167,real-sports,0,0,
+i1803,real-street,0,0,
+i1482,real-vehicle,1,0,ảnh cũ đen trắng
+i1260,synth-road-dusk,0,0,
+i0748,synth-road-day,0,0,
+i1695,real-food,0,0,
+i0100,real-people-outdoor,0,0,
+i1427,real-road,1,0,"bãi xe, nhiều vật nhỏ"
+i1714,real-sports,0,0,
+i0747,synth-road-night,1,0,đêm
+i0076,real-people-indoor,1,0,che khuất
+i0134,real-people-outdoor,0,0,
+i0344,synth-road-pixel,1,0,"độ phân giải thấp, vỡ khối"
+i1766,real-sports,1,0,người chơi nhỏ
+i1662,real-animal,0,0,
+i1757,real-street,1,0,biển báo sau hàng rào
+i0207,real-people-outdoor,1,0,che khuất một phần
+i1859,real-animal,1,0,ảnh xoay nghiêng
+i1807,real-animal,0,0,
+i1681,real-food,0,0,
+i1462,real-face,0,0,
+i1923,real-animal,1,0,động vật chồng lấn
+i1362,real-indoor-room,0,0,
+i1711,real-food,0,0,
+i1320,real-vehicle,0,0,
+i1692,real-landscape,1,0,người rất nhỏ trên núi tuyết
+i1761,real-street-sign,0,0,
+i0027,real-road,0,0,
+i1429,real-landscape,1,0,xe/động vật rất nhỏ
+i0291,real-face,0,0,"đen trắng, rõ nét"
+i0841,synth-road-day,0,0,
+i1917,real-animal,1,0,chó sau lồng
+i1683,real-people-water,0,0,
+i1764,real-indoor-room,0,0,
+i1787,real-closeup-texture,1,0,"cận cảnh lông thú, khó nhận ra"
+i1233,synth-road-day,0,0,metadata b4_city là khó nhưng nhìn không khó
+i0711,synth-road-day,0,0,có mặt cần ẩn danh
+i1559,real-sports,0,0,
+i1182,synth-road-blur,1,0,mờ
+i1735,real-food,0,0,
+i0360,synth-road-blur,1,0,mờ nặng lúc chiều

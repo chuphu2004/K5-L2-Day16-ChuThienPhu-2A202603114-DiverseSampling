@@ -1,0 +1,5 @@
+# ảnh xuất ra có chú thích: có ảnh chưa rõ quyền chia sẻ, sinh lại bằng C/lab/export_folders.py
+C/lab/tong_hop_anh/
+__pycache__/
+# sheet nội bộ chưa che ảnh chưa rõ quyền; bản công khai nằm ở C/evidence/
+C/lab/sheet_*.jpg
