@@ -112,8 +112,8 @@ Trong các dòng minh họa, cặp đối chứng gần trùng còn cặp đề 
   - Day2 là tập con UA-DETRAC, CC-BY-4.0 theo README của Day02.
   - Day10 dùng COCO val2017: giấy phép Flickr của từng ảnh được tra trong `instances_val2017.json`.
   - Day4 dùng COCO train2017: giấy phép từng ảnh lấy theo `pool.json`.
-  - Day9 cũng là COCO val2017 nhưng ảnh đã bị đổi tên, nên không nối được giấy phép từng ảnh.
-- **Ảnh bị ẩn khi chia sẻ.** Có **11/40** ảnh đặt `share_allowed=review`: 7 ảnh Day9 (chưa nối được giấy phép) và 4 ảnh COCO giấy phép NoDerivs. Các ảnh này **bị che** trong sheet minh chứng, chỉ giữ ID.
+  - Đã nối 7 ảnh Day9 đổi tên với COCO val2017. Sáu ảnh khớp SHA-256 với ảnh COCO. Riêng `i1334` là bản cắt khung của COCO 542423, xác nhận bằng so sánh hình ảnh. Tác giả, trang nguồn và điều kiện dùng từng ảnh có trong [nhật ký kiểm quyền](lab/rights_review.csv) và [manifest](data_manifest.csv).
+- **Bảng ảnh công khai hiển thị 36/40 ảnh.** Bảy ảnh Day9 sử dụng CC BY 2.0 hoặc CC BY-SA 2.0. Nhóm giữ ẩn 4 ảnh có điều khoản NoDerivs trong bảng có chú thích (`i1761`, `i1671`, `i1692`, `i1716`).
 - **Mục đích dùng.** Toàn bộ dữ liệu chỉ dùng cho lab, phi thương mại.
 - **Mô hình.** YOLO26n-seg (Ultralytics, AGPL-3.0), chỉ dùng để suy luận embedding và độ tin cậy.
 - **Giới hạn.** Nhóm cảnh theo metadata không đồng đều giữa các repo: Day9 nhóm theo lớp chiếm đa số, COCO nhóm theo supercategory. Khoảng 43% kho (769/1.783) vẫn là ảnh mô phỏng Day6.
