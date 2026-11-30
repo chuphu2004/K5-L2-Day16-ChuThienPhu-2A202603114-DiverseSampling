@@ -195,7 +195,7 @@ Với K = 15 và K = 25, xu hướng vẫn giữ nguyên. Số nhóm cảnh củ
 | Thành viên | Việc đã làm |
 |---|---|
 | Chu Thiện Phú (2A202603114) | Gom kho ảnh từ các repo lab, chạy 5 cách chọn, rà mắt 96 ảnh, viết báo cáo và minh chứng |
-| _[CẦN ĐIỀN: thành viên khác]_ | _[CẦN ĐIỀN]_ |
+| Nguyễn Việt Anh (2A202603095) | _[CẦN ĐIỀN: việc đã làm]_ |
 
 **Bước demo.** Chạy `python select_samples.py 20`, rồi mở `evidence/sheet_baseline.jpg` và `evidence/sheet_proposed.jpg` để so sánh trực tiếp. Sau đó giải thích ca sai `i0081`: người bị che khuất nhưng conf 0,86, nên cách đề xuất bỏ qua.
 
