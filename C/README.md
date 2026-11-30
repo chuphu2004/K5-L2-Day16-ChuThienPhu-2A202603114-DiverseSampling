@@ -128,14 +128,17 @@ Môi trường: Python 3.10.12, ultralytics 8.4.208, torch 2.14.1+cpu, numpy 2.2
 ```bash
 cd C/lab
 export LAB_REPOS="/đường/dẫn/tới/Lab repos"            # thư mục chứa Day1..Day12
+export COCO_ANN="/đường/dẫn/tới/annotations/instances_val2017.json"  # cho make_submission.py
 python build_pool.py          # -> pool.csv (gom ảnh, gộp sha256, dHash, nhóm cảnh + cờ khó từ metadata)
-python features.py            # -> features.npz (embedding + max conf YOLO26n-seg, ~5 phút CPU)
+python features.py yolo26n-seg.pt  # -> features.npz (embedding + max conf YOLO26n-seg, ~5 phút CPU)
 python select_samples.py 20   # -> results.json, sheet_*.jpg (5 cách × nhiều seed; đọc review.csv nếu có)
 python make_submission.py     # -> submission.json, data_manifest.csv, evidence/*
 python export_folders.py      # (tuỳ chọn) -> tong_hop_anh/: ca_kho/, ca_trung/ có chú thích trên từng ảnh
 ```
 
-**Bước demo nhanh.** `features.npz` đã có sẵn trong repo, nên chỉ cần chạy `python select_samples.py 20`. Lệnh này tự in bảng so sánh, mất khoảng 1–2 phút.
+**Bước demo nhanh.** Từ `C/lab`, chạy `python select_samples.py 20` với NumPy ≥ 2, Pillow và font DejaVu Sans. Lệnh đọc `pool.csv`, `features.npz` và `review.csv` đã có trong repo. Khi thiếu ảnh gốc, bảng số liệu vẫn tính được và các ô thiếu ảnh trên sheet demo hiện màu xám. Hai sheet dùng để trình bày nằm trong `C/evidence/`.
+
+Để tạo lại bộ minh chứng bằng `make_submission.py`, cần ảnh gốc của các mẫu đã chọn, tệp COCO ở `COCO_ANN` và `Day4/*/src/lab/pool.json` trong `LAB_REPOS`. Khi kiểm quyền cho dữ liệu mới, đặt `RIGHTS_CHECKER` thành tên người kiểm.
 
 ### Đối chứng và kết quả
 
@@ -159,6 +162,8 @@ python export_folders.py      # (tuỳ chọn) -> tong_hop_anh/: ca_kho/, ca_tru
 | Số nhóm cảnh theo metadata repo | 15 | **18** |
 | Cặp gần trùng / cặp đã kiểm | 0 / 190 | 0 / 190 |
 | Tỷ lệ mẫu khó đã xác minh (`verified=true`) | **10 / 20 = 50%** | 8 / 20 = 40% |
+
+Bảng rà seed 0 của Phú cho cả năm phương pháp nằm trong [báo cáo thí nghiệm ban đầu](lab/REPORT.md).
 
 Ở lượt rà của Việt Anh, baseline phủ 12 cảnh và có 4/20 ca khó, proposed phủ 13 cảnh và có 10/20 ca khó. Cả hai người đều thấy proposed phủ nhiều cảnh hơn.
 
