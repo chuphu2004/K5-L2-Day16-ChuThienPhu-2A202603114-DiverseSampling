@@ -76,6 +76,12 @@ def dedup_reps():
 REPS = None
 
 
+def combo_pick(reps, count, rng):
+    labels, _ = kmeans(X[reps], count, rng)
+    clusters = [reps[labels == j] for j in range(count)]
+    return np.array([group[np.argmax(U[group])] for group in clusters if len(group)])
+
+
 def pick(method, seed):
     global REPS
     rng = np.random.default_rng(seed)
@@ -93,11 +99,17 @@ def pick(method, seed):
             sel.append(int(np.argmax(d)))
             d = np.minimum(d, ((X - X[sel[-1]]) ** 2).sum(1))
         return np.array(sel)
-    if method == "combo":  # khử gần trùng -> k-means -> mỗi cụm lấy ảnh tin cậy thấp nhất
+    if method in {"combo", "quota"}:
         if REPS is None:
             REPS = dedup_reps()
-        lab, _ = kmeans(X[REPS], B, rng)
-        return np.array([REPS[lab == j][np.argmax(U[REPS[lab == j]])] for j in range(B) if (lab == j).any()])
+        if method == "combo":
+            return combo_pick(REPS, B, rng)
+        reserved = max(1, B // 4)
+        base = combo_pick(REPS, B - reserved, rng)
+        hard = np.array([i for i in REPS if pool[i]["hard_meta"] == "1"
+                         and all(i != j and not near_dup(i, j) for j in base)])
+        extra = combo_pick(hard, B - len(base), rng)
+        return np.concatenate((base, extra))
     raise ValueError(method)
 
 
@@ -118,7 +130,7 @@ def sheet(sel, name, review, hide=()):
         missing = not (LAB / r["path"]).exists()  # máy không có repo lab gốc -> vẫn chạy, ô xám
         if r["id"] in hide or missing:  # chưa rõ quyền chia sẻ -> không hiển thị ảnh gốc
             dr.rectangle([x + 3, y + 3, x + tw - 3, y + th - 3], fill=(200, 200, 200))
-            msg = "thiếu ảnh gốc (LAB_REPOS)" if missing else "ẩn: share_allowed=review"
+            msg = "thiếu ảnh gốc (LAB_REPOS)" if missing else "ẩn khi chia sẻ"
             dr.text((x + 12, y + th // 2 - 6), msg, fill="black", font=FONT)
         else:
             t = Image.open(LAB / r["path"]).convert("RGB")
@@ -158,5 +170,25 @@ def main():
                   f"junk={sum(r['junk'] == '1' for r in rv)}")
 
 
+def quota_experiment():
+    runs = {}
+    for method in ("random", "combo", "quota"):
+        runs[method] = []
+        for seed in range(10):
+            chosen = pick(method, seed)
+            if len(set(chosen)) != B:
+                raise ValueError(f"{method}, seed {seed}: sai ngân sách {B}")
+            runs[method].append(dict(seed=seed, **metrics(chosen),
+                                     ids=[pool[i]["id"] for i in chosen]))
+        print(method, {key: round(float(np.mean([r[key] for r in runs[method]])), 3)
+                       for key in ("groups", "neardup_pairs", "hard_meta")})
+    with (HERE / "results_quota.json").open("w", encoding="utf-8") as stream:
+        json.dump(dict(k=B, runs=runs), stream, indent=1)
+        stream.write("\n")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[2:] == ["--quota"]:
+        quota_experiment()
+    else:
+        main()
