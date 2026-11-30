@@ -145,6 +145,7 @@ python export_folders.py      # (tuỳ chọn) -> tong_hop_anh/: ca_kho/, ca_tru
 
 **Cách kiểm chứng (độc lập với điểm của thuật toán).**
 - `scene_id` và `verified` đều do một người rà bằng mắt từng ảnh ([`lab/review.csv`](lab/review.csv)).
+- Phiếu của Việt Anh khớp Phú ở 30/40 nhãn cảnh (75%) và 21/40 nhãn khó/dễ (52,5%, Cohen’s κ = 0,073). Việt Anh đếm được 14 cảnh và 2 ca khó ở baseline, 13 cảnh và 8 ca khó ở proposed. Phú đếm được lần lượt 11 và 16 cảnh, 11 và 10 ca khó. Hai lượt rà cho thứ tự khác nhau ở cả hai chỉ số. [Phiếu rà lần hai](lab/review2.csv)
 - Đối chiếu thêm với nhóm cảnh trong metadata của repo.
 - Kiểm **toàn bộ 190/190 cặp** mỗi cách bằng dHash, rồi xem lại bằng mắt 5 cặp gần nhất mỗi cách. Cặp gần nhất vẫn lệch 17/64 bit (baseline) và 19/64 bit (proposed).
 
@@ -173,8 +174,8 @@ Với K = 15 và K = 25, xu hướng vẫn giữ nguyên. Số nhóm cảnh củ
 - K = 25: 15,9 / 8,6 / **19,0** ([`lab/results_B25.json`](lab/results_B25.json)); ở K = 25 proposed bắt đầu có 0,10 cặp gần trùng/lần chọn
 
 **Kết luận.**
-- **Độ đa dạng.** Cách đề xuất phủ nhiều cảnh hơn rõ rệt: thêm khoảng 2 nhóm theo metadata, std thấp hơn một nửa; rà mắt độc lập cho 16 so với 11 loại cảnh. Không có cặp gần trùng ở K = 20.
-- **Ca khó.** Cách đề xuất giữ ca khó **ngang ngẫu nhiên, không tốt hơn**: 50% so với 55% khi rà mắt, 0,10 so với 0,12 theo metadata (trung bình nhiều seed). Sau khi lược t10, khoảng cách với ngẫu nhiên hẹp lại vì ngẫu nhiên không còn "trúng" nhiều ảnh t10 được metadata gắn khó.
+- **Độ đa dạng.** Cách đề xuất phủ nhiều cảnh hơn rõ rệt: thêm khoảng 2 nhóm theo metadata, std thấp hơn một nửa; lượt rà của Phú cho 16 so với 11 loại cảnh. Không có cặp gần trùng ở K = 20.
+- **Ca khó.** Kết quả về ca khó phụ thuộc người rà: 50% so với 55% theo Phú, 40% so với 10% theo Việt Anh, 0,10 so với 0,12 theo metadata (trung bình nhiều seed). Sau khi lược t10, khoảng cách với ngẫu nhiên hẹp lại vì ngẫu nhiên không còn "trúng" nhiều ảnh t10 được metadata gắn khó.
 - **Chỉ chọn tin cậy thấp là bẫy.** Ở mọi seed, 100% ảnh được chọn đều thuộc Day6 (mô phỏng). Lần seed 0 còn chọn phải 2 ảnh nhiễu trắng không có gì để gán nhãn.
 
 ### Phân tích lỗi và bước tiếp theo
@@ -186,14 +187,14 @@ Với K = 15 và K = 25, xu hướng vẫn giữ nguyên. Số nhóm cảnh củ
 - **Ca sai 3: metadata và mắt người không khớp.** `i1233` thuộc batch `b4_city`, được metadata gắn là "domain shift" (khó), nhưng nhìn bằng mắt thì cảnh rõ, dễ gán nhãn. Đây là lý do không dùng một nguồn bằng chứng duy nhất.
 - **Giới hạn.**
   - Embedding lấy từ detector nhỏ (YOLO26n): tách tốt "mô phỏng và ảnh thật" nhưng kém trong việc phân biệt cảnh bên trong COCO.
-  - Việc rà mắt chỉ do 1 người làm, trên lần seed 0.
+  - Hai lượt rà chỉ bao phủ seed 0. Có 19/40 ảnh lệch độ khó giữa hai người.
   - dHash không bắt được trường hợp cùng nền nhưng khác vật.
 - **Bước tiếp theo.**
   1. Dành riêng một hạn ngạch khoảng 5/20 ảnh cho ca khó, lấy từ tag điều kiện có sẵn (đêm, mưa, IR, che khuất) thay vì dùng conf của model lệch miền.
   2. Thay YOLO bằng embedding CLIP/DINOv2.
-  3. Cho 2 người rà độc lập và đo mức đồng thuận (Cohen's κ).
+  3. Đối chiếu tiêu chí gán nhãn trên 19 ảnh lệch độ khó.
 
-Phiếu rà lần hai của v1 và dữ liệu dùng để tính đồng thuận được lưu trong [thư mục v1](lab/v1/). Chạy `python agreement.py --v1` trong `C/lab` để tính lại trên đúng 40 ảnh cũ. Đối chiếu SHA-256 cho thấy 13/40 ảnh v2 đã xuất hiện ở v1, còn 27 ảnh mới cần rà nếu muốn báo mức đồng thuận cho v2.
+Phiếu rà lần hai của v1 và dữ liệu dùng để tính đồng thuận được lưu trong [thư mục v1](lab/v1/). Chạy `python agreement.py --v1` trong `C/lab` để tính lại trên đúng 40 ảnh cũ. Đối chiếu SHA-256 cho thấy 13/40 ảnh v2 đã xuất hiện ở v1, Việt Anh đã rà thêm 27 ảnh mới để hoàn thành phiếu v2.
 
 **Thử hạn ngạch trên v2.** Trên cùng 10 seed, dành 5/20 vị trí cho ảnh có cờ khó cho trung bình 17,0 nhóm cảnh và 35% ảnh có cờ khó, so với 15,9 nhóm và 9,5% ở proposed. Cả hai có 0 cặp gần trùng. [Kết quả từng seed](lab/results_quota.json)
 
@@ -202,7 +203,7 @@ Phiếu rà lần hai của v1 và dữ liệu dùng để tính đồng thuận
 | Thành viên | Việc đã làm |
 |---|---|
 | Chu Thiện Phú (2A202603114) | Gom kho ảnh từ các repo lab, chạy 5 cách chọn, rà mắt 141 ảnh, lược t10 còn 5 ảnh/batch, viết báo cáo và minh chứng |
-| Nguyễn Việt Anh (2A202603095) | Rà 40 ảnh của kho v1, đo đồng thuận, đối chiếu quyền 7 ảnh và thử hạn ngạch ca khó. [Báo cáo của Việt Anh](lab/REPORT.md) |
+| Nguyễn Việt Anh (2A202603095) | Hoàn tất phiếu 40 ảnh cho cả v1 và v2, đo đồng thuận, đối chiếu quyền 7 ảnh và thử hạn ngạch ca khó. [Báo cáo của Việt Anh](lab/REPORT.md) |
 
 **Bước demo.** Chạy `python select_samples.py 20`, rồi mở `evidence/sheet_baseline.jpg` và `evidence/sheet_proposed.jpg` để so sánh trực tiếp. Sau đó giải thích ca sai `i0081`: người bị che khuất nhưng conf 0,86, nên cách đề xuất bỏ qua.
 

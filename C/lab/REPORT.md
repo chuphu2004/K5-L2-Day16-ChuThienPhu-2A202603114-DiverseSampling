@@ -128,3 +128,7 @@ python validate_submission.py        # Kiểm định dạng và liên kết gi�
 ```
 
 Để dựng lại kho và trích lại đặc trưng, đặt `LAB_REPOS` trỏ tới các thư mục ảnh gốc Day1–Day12, cài Ultralytics và PyTorch, rồi chạy `python build_pool.py` và `python features.py yolo26n-seg.pt` trong `C/lab`. Hướng dẫn tạo lại bảng ảnh công khai và mở giao diện rà trên máy nằm trong [README của bài nộp](https://github.com/chuphu2004/K5-L2-Day16-ChuThienPhu-2A202603114-DiverseSampling/blob/ec4f66f0fd573a93f8707fef0dd469e9a5d9b7bd/C/README.md).
+
+## Cập nhật lượt rà trên kho v2
+
+Việt Anh giữ 13 nhãn của các ảnh trùng SHA-256 và chấm thêm 27 ảnh mới. So với Phú, hai phiếu khớp 30/40 nhãn cảnh (75%) và 21/40 nhãn khó/dễ (52,5%, Cohen’s κ = 0,073). Việt Anh đánh khó 2/20 ảnh đối chứng và 8/20 ảnh đề xuất; Phú đánh khó lần lượt 11/20 và 10/20. [Phiếu v2](review2.csv) · [Kết quả đầy đủ](../README.md)
