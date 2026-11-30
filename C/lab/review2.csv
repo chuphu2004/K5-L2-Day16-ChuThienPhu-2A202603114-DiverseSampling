@@ -1,0 +1,41 @@
+id,scene_visual,hard_visual,junk,comment
+i0608,synth-road-blur,1,0,
+i0347,synth-road-dusk,0,0,
+i0148,real-people-outdoor,0,0,
+i0032,real-road,0,0,
+i0841,synth-road-blur,0,0,
+i0301,synth-road-blur,1,0,
+i1182,synth-road-blur,1,0,
+i1007,synth-road-day,0,0,
+i1010,synth-road-dark,0,0,
+i1764,real-indoor-room,0,0,
+i1429,real-landscape,1,0,các con bò bị nhỏ và xa khó đánh nhãn khi đánh nhãn con bò
+i1811,real-animal,0,0,
+i0711,synth-road-day,1,0,vật bị chồng lấn
+i0081,real-people-indoor,0,0,
+i1082,synth-road-night,1,0,
+i1863,real-people-outdoor,0,0,
+i1288,real-indoor-room,0,0,
+i1929,real-food,0,0,
+i1679,real-indoor-room,0,0,
+i0291,real-face,0,0,
+i0566,synth-road-blur,1,0,
+i1761,real-street-sign,0,0,
+i0533,synth-road-night,1,0,vật chồng lấn lên nhau
+i1735,real-food,0,0,
+i1692,real-landscape,0,0,
+i1205,synth-road-day,0,0,
+i0360,synth-road-blur,1,0,
+i0434,synth-road-glare,1,0,
+i1257,synth-road-dusk,0,0,
+i1233,synth-road-day,1,0,vật bị che khuất
+i1559,real-people-outdoor,0,0,
+i1787,real-closeup-texture,1,0,không biết là vật gì
+i0027,real-road,1,0,nhiều xe bị chồng và nhỏ
+i1612,real-people-outdoor,0,0,
+i1000,synth-road-day,0,0,
+i1450,real-vehicle,0,0,
+i1115,synth-road-night,0,0,
+i1917,real-animal,0,0,
+i1683,real-people-water,0,0,
+i1258,synth-road-dusk,1,0,

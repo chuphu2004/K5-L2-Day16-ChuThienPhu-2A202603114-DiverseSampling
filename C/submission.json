@@ -15,7 +15,7 @@
       "seed": 0
     },
     "split_rule": "Cả hai cách chọn từ cùng kho ứng viên (role=pool), cùng K; kho = ảnh dữ liệu gốc gom từ các repo lab Day1–Day12, đã gộp trùng sha256.",
-    "verification_rule": "Một người rà bằng mắt từng ảnh đã chọn (lab/review.csv): gán scene_id và xác nhận mẫu khó; đối chiếu thêm nhóm cảnh/cờ khó từ metadata repo, độc lập với embedding dùng để chọn.",
+    "verification_rule": "Nhãn scene_id và verified trong evidence lấy từ lượt rà của Phú (lab/review.csv). Đối chiếu với metadata repo và phiếu lần hai của Việt Anh trên 40 ảnh seed 0 (lab/review2.csv). Đo Cohen’s κ cho độ khó và tỷ lệ trùng nhãn cảnh bằng lab/agreement.py.",
     "k": 20,
     "pair_review_rule": "Kiểm toàn bộ C(K,2) cặp mỗi cách bằng dHash 64-bit (gần trùng khi lệch ≤ 10 bit); 5 cặp gần nhất mỗi cách được xem lại bằng mắt.",
     "hard_sample_rule": "Mẫu khó khi người rà xác nhận có điều kiện làm khó gán nhãn: đêm/thiếu sáng, mưa, mờ/nhòe, lóa, IR/đen trắng, đối tượng bị che khuất, rất nhỏ hoặc chồng lấn. Ảnh nhiễu thuần không có gì để gán nhãn không tính là khó."

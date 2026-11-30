@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rà soát ảnh · Day 16</title>
+<style>
+:root{color-scheme:light;--ink:#162924;--muted:#53675e;--green:#156849;--line:#cfdad4;--paper:#fff;--tint:#e3f3e9}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:1rem/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+main,header>div{width:min(1280px,94%);margin:auto}header{background:#183b32;color:white;border-bottom:4px solid #99ceb0}
+header>div,.top,.actions,.photohead,.savebar,.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{padding:18px 0}header strong{font-size:1.12rem}header span{color:#d3e6db}.top{margin:28px 0 20px;align-items:flex-end}
+h1{margin:0;line-height:1.1;font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.04em}h2,legend,label[for]{font-size:1rem;font-weight:650}
+.progressbox{min-width:min(210px,43vw);text-align:right;color:var(--muted)}progress{display:block;margin:5px 0 0;width:100%;height:8px;accent-color:var(--green)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:16px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}.photohead,.savebar{padding:12px 18px}.photohead code{font-size:1.15rem;font-weight:700}
+.photohead span,.hint,small{color:var(--muted);font-size:.9rem}.stage{height:clamp(330px,49vh,600px);display:grid;place-items:center;background:#172420;position:relative}
+.stage img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.stage span{position:absolute;color:white;background:#263830;padding:12px}.stage:fullscreen{height:100vh;width:100vw}
+button,select,textarea{font:inherit;color:inherit}button,select,textarea{border:1px solid var(--line);border-radius:8px}button{cursor:pointer;background:#fff;min-height:40px;padding:7px 13px;font-weight:600}
+button:hover:enabled{background:#edf5ef;border-color:#89aa98}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #338c68;outline-offset:2px}
+button.primary{background:var(--green);border-color:var(--green);color:white}button.primary:hover:enabled{background:#0b5038}.form{padding:20px;display:grid;gap:19px}
+fieldset{min-width:0;padding:0;margin:0;border:0}legend{margin-bottom:6px}select,textarea{width:100%;background:#fff;padding:10px;margin-top:5px}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,#465b50 50%) calc(100% - 16px) center/5px 5px no-repeat,linear-gradient(135deg,#465b50 50%,transparent 50%) calc(100% - 11px) center/5px 5px no-repeat;padding-right:30px}
+textarea{resize:vertical;display:block;min-height:72px}.choices{display:flex;gap:6px}.choices label{position:relative;flex:1}.choices input{position:absolute;opacity:0}
+.choices span{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:9px 5px;cursor:pointer;font-weight:600}
+.choices input:checked+span{background:var(--tint);border-color:var(--green);color:#11523b;box-shadow:inset 0 0 0 1px var(--green)}
+.choices input:focus-visible+span{outline:3px solid #338c68;outline-offset:2px}.hint{margin:6px 0 0}.savebar{border-top:1px solid var(--line);font-size:.91rem;color:var(--muted)}
+.actions{flex-wrap:wrap}.actions>div{display:flex;gap:6px}.list{padding:15px 18px 18px;margin:16px 0 26px}.section-title h2{margin:0}.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;margin-top:12px}
+.grid button{padding:0;min-height:34px;font:600 .85rem/1 monospace;color:var(--muted)}.grid .done{background:var(--tint);border-color:#84b89a;color:#144b32}.grid [aria-current=true]{outline:2px solid var(--green);outline-offset:0;color:var(--ink)}
+.error{color:#9b3127}button.link{border:0;padding:0 3px;color:var(--green);background:transparent}button.link:disabled{display:none}[hidden]{display:none!important}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.stage{height:clamp(230px,42vh,420px)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.top{margin-top:19px}.form{gap:14px}}
+@media(max-width:450px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}header span{font-size:.85rem}.savebar,.photohead{padding:10px}.form{padding:14px}.progressbox{min-width:108px}}
+</style>
+<header><div><strong>Day 16 / Chọn mẫu đa dạng</strong><span>Phiếu rà độc lập</span></div></header>
+<main><div class="top"><h1>Rà soát ảnh</h1><div class="progressbox"><span id="count">Đang mở phiếu…</span><progress id="progress" value="0" max="40"></progress></div></div>
+<p id="fatal" role="alert" hidden></p>
+<div id="app" hidden><div class="workspace">
+<section class="panel" aria-label="Ảnh đang rà"><div class="photohead"><code id="key"></code><span id="position"></span></div>
+<div class="stage" id="stage"><img id="photo" alt=""><span id="imageError" hidden>Không tải được ảnh. Hãy tải lại trang.</span></div>
+<div class="photohead"><button id="zoom" type="button">Phóng to ảnh</button><div class="actions"><button id="prev" type="button">Trước</button><button id="next" class="primary" type="button">Tiếp</button></div></div></section>
+<section class="panel" aria-label="Nhãn của ảnh"><div class="form">
+<div><label for="scene">Cảnh trong ảnh</label><select id="scene"><option value="">Chọn nhãn cảnh…</option></select></div>
+<fieldset><legend>Khả năng gán nhãn</legend><div class="choices">
+<label><input type="radio" name="quality" value="easy"><span>Dễ</span></label>
+<label><input type="radio" name="quality" value="hard"><span>Khó</span></label>
+<label><input type="radio" name="quality" value="junk"><span>Nhiễu thuần</span></label>
+</div><p class="hint">Chọn “Khó” nếu tối, mờ, lóa, che khuất hoặc vật quá nhỏ làm bạn khó gán nhãn. Chọn “Nhiễu thuần” khi ảnh chỉ có nhiễu.</p></fieldset>
+<div><label for="comment">Ghi chú <small>(tùy chọn)</small></label><textarea id="comment" rows="2" maxlength="8000" placeholder="Điều gì khiến ảnh này khó rà?"></textarea></div>
+</div><div class="savebar"><span id="status" role="status"></span><button id="retry" class="link" hidden>Thử lưu lại</button><button id="download">Tải CSV</button></div></section>
+</div><section class="panel list"><div class="section-title"><h2>Danh sách ảnh</h2><button id="unfinished" class="link">Đến ảnh chưa rà</button></div><div class="grid" id="grid" aria-label="Chuyển ảnh"></div></section>
+</div></main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const translations = {
+  'real-animal':'Động vật','real-car-interior-ir':'Trong xe, hồng ngoại','real-closeup-texture':'Cận cảnh bề mặt','real-face':'Khuôn mặt',
+  'real-food':'Đồ ăn','real-indoor-room':'Phòng trong nhà','real-landscape':'Phong cảnh','real-people-beach':'Người ở bãi biển',
+  'real-people-indoor':'Người trong nhà','real-people-outdoor':'Người ngoài trời','real-people-water':'Người trên hoặc dưới nước',
+  'real-road':'Đường giao thông','real-sports':'Thể thao','real-street':'Phố','real-street-sign':'Biển báo trên phố',
+  'real-street-snow':'Phố có tuyết','real-urban-building':'Công trình đô thị','real-vehicle':'Phương tiện',
+  'synth-noise':'Nhiễu','synth-road-blur':'Đường bị nhòe','synth-road-dark':'Đường thiếu sáng','synth-road-day':'Đường ban ngày',
+  'synth-road-dusk':'Đường lúc chạng vạng','synth-road-glare':'Đường bị lóa','synth-road-haze':'Đường có sương mù',
+  'synth-road-night':'Đường ban đêm','synth-road-pixel':'Đường bị vỡ hạt','synth-road-rain':'Đường có mưa'
+};
+const flags = {easy:['0','0'], hard:['1','0'], junk:['0','1']};
+const qualityOf = row => Object.keys(flags).find(k => flags[k][0] === row.hard_visual && flags[k][1] === row.junk);
+const complete = row => Boolean(row.scene_visual && qualityOf(row));
+let rows = [], saved = [], current = 0, activeSave, timer;
+const dirty = i => JSON.stringify(saved[i]) !== JSON.stringify(rows[i]);
+function status(text, failed=false) {
+  el('status').textContent = text;
+  el('status').classList.toggle('error',failed);
+  el('retry').hidden = !failed;
+}
+function progress() {
+  const n = rows.filter(complete).length;
+  el('count').textContent = n + '/' + rows.length + ' đã rà';
+  el('progress').max = rows.length;
+  el('progress').value = n;
+  el('unfinished').disabled = n === rows.length;
+  Array.from(el('grid').children).forEach((button,i) => {
+    button.classList.toggle('done',complete(rows[i]));
+    button.setAttribute('aria-current',String(i === current));
+    button.setAttribute('aria-label',button.title = 'Ảnh ' + (i+1) + ' · ' + rows[i].id + (complete(rows[i])?' · Đã rà':' · Chưa đủ nhãn'));
+  });
+}
+async function flush() {
+  clearTimeout(timer);
+  if (activeSave) return activeSave;
+  activeSave = (async () => {
+    let i;
+    while ((i = rows.findIndex((_,j) => dirty(j))) !== -1) {
+      const next = {...rows[i]};
+      status('Đang lưu…');
+      const resp = await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:next.id,old:saved[i],new:next})});
+      if (resp.status === 409) throw new Error('Phiếu đã đổi ở nơi khác. Hãy sao lại ghi chú rồi tải lại trang.');
+      if (!resp.ok) throw new Error('Chưa lưu được vào CSV. Hãy thử lại.');
+      saved[i] = next;
+    }
+    status('Đã lưu vào phiếu CSV');
+    return true;
+  })().catch(error => {status(error.message === 'Failed to fetch' ? 'Mất kết nối với phiếu. Hãy thử lưu lại.' : error.message,true); return false;});
+  try {return await activeSave;} finally {activeSave = null;}
+}
+function edit(change) {
+  Object.assign(rows[current],change);
+  progress(); status('Đang lưu…'); clearTimeout(timer); timer = setTimeout(flush,250);
+}
+function show(i) {
+  current = i;
+  const r = rows[i];
+  el('key').textContent = r.id;
+  el('position').textContent = 'Ảnh ' + (i+1) + ' / ' + rows.length;
+  el('imageError').hidden = true; el('photo').alt = 'Ảnh gốc ' + r.id; el('photo').src = '/image/'+r.id;
+  el('scene').value = r.scene_visual; el('comment').value = r.comment;
+  document.querySelectorAll('[name=quality]').forEach(input => {input.checked = input.value === qualityOf(r);});
+  el('prev').disabled = i === 0; el('next').disabled = i === rows.length-1; progress();
+}
+async function go(i) {if (i >= 0 && i < rows.length && await flush()) show(i);}
+el('prev').onclick = () => go(current-1);
+el('next').onclick = () => go(current+1);
+el('unfinished').onclick = () => go(rows.findIndex(r => !complete(r)));
+el('scene').onchange = e => edit({scene_visual:e.target.value});
+el('comment').oninput = e => edit({comment:e.target.value});
+document.querySelectorAll('[name=quality]').forEach(input => {input.onchange = () => {
+  const [hard_visual,junk] = flags[input.value]; edit({hard_visual,junk});
+};});
+el('retry').onclick = flush;
+el('download').onclick = async () => {if (await flush()) location.assign('/review2.csv');};
+el('photo').onerror = () => {el('imageError').hidden = false;};
+el('zoom').onclick = async () => {
+  try {await el('stage').requestFullscreen();} catch {window.open(el('photo').src,'_blank','noopener');}
+};
+window.addEventListener('beforeunload',e => {
+  if (rows.some((_,i) => dirty(i))) {e.preventDefault(); e.returnValue = '';}
+});
+async function start() {
+  const resp = await fetch('/review'); if (!resp.ok) throw new Error();
+  const data = await resp.json(); rows = data.rows; saved = rows.map(r => ({...r}));
+  for (const [prefix,title] of [['real-','Ảnh thật'],['synth-','Ảnh mô phỏng']]) {
+    const group = document.createElement('optgroup'); group.label = title;
+    data.labels.filter(x => x.startsWith(prefix)).forEach(key => group.append(new Option((translations[key] || key)+' · '+key,key)));
+    el('scene').append(group);
+  }
+  rows.forEach((_,i) => {const b = document.createElement('button'); b.textContent = String(i+1).padStart(2,'0'); b.onclick = () => go(i); el('grid').append(b);});
+  el('app').hidden = false; status('Đã mở phiếu CSV'); show(Math.max(0,rows.findIndex(r => !complete(r))));
+}
+start().catch(() => {el('fatal').hidden = false; el('fatal').textContent = 'Hãy mở trang qua http://127.0.0.1:8016/ sau khi chạy python3 C/lab/review_web.py.'; el('count').textContent='Chưa mở được phiếu';});
+</script>
+</html>
