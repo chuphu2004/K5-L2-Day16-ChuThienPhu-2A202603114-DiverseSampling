@@ -4,7 +4,7 @@
   "track": "C",
   "status": "completed",
   "protocol": {
-    "pool": "lab-repos-day1-12-v1 (1783 ảnh duy nhất theo sha256)",
+    "pool": "lab-repos-day1-12-v2 (1783 ảnh: gộp trùng sha256, lược Day6 t10_domain_shift còn 5 ảnh/batch)",
     "evaluation_unit": "image",
     "baseline": {
       "name": "Chọn ngẫu nhiên đều",

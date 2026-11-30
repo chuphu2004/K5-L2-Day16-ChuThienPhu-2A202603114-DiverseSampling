@@ -109,7 +109,7 @@ for m, sel in picks.items():
 
 sub = json.load(open(C / "submission.json"))
 sub["protocol"].update({
-    "pool": f"lab-repos-day1-12-v1 ({len(pool)} ảnh duy nhất theo sha256)",
+    "pool": f"lab-repos-day1-12-v2 ({len(pool)} ảnh: gộp trùng sha256, lược Day6 t10_domain_shift còn 5 ảnh/batch)",
     "baseline": {"name": "Chọn ngẫu nhiên đều", "seed": 0},
     "proposed": {"name": "Khử gần trùng dHash + k-means trên embedding YOLO26n + mỗi cụm lấy ảnh tin cậy thấp nhất", "seed": 0},
     "split_rule": "Cả hai cách chọn từ cùng kho ứng viên (role=pool), cùng K; kho = ảnh dữ liệu gốc gom từ các repo lab Day1–Day12, đã gộp trùng sha256.",
